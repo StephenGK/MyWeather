@@ -1,0 +1,381 @@
+*, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: clamp(12px, 4vw, 24px);
+            background: #374151;
+            color: #e5e7eb;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        .max-w {
+            max-width: 56rem;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0;
+            color: #f8fafc;
+            font-size: clamp(1.5rem, 5vw, 1.875rem);
+        }
+
+        .subtitle {
+            margin: 8px 0 0;
+            color: #cbd5e1;
+        }
+
+        .subtitle-action {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .subtitle-action:hover {
+            color: #f8fafc;
+        }
+
+        #loading {
+            padding: 48px 0;
+            color: #cbd5e1;
+            text-align: center;
+        }
+
+        #error {
+            margin-bottom: 24px;
+            padding: 16px;
+            border: 1px solid #fecaca;
+            border-radius: 12px;
+            background: #fef2f2;
+            color: #991b1b;
+        }
+
+        #error-message {
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        button {
+            padding: 8px 14px;
+            border: 1px solid #94a3b8;
+            border-radius: 9999px;
+            background: #f8fafc;
+            color: #0f172a;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 2px;
+        }
+
+        .forecast {
+            display: grid;
+            gap: 20px;
+        }
+
+        .card {
+            min-width: 0;
+            padding: 20px;
+            border: 1px solid #f1f5f9;
+            border-radius: 16px;
+            background: #e5e7eb;
+            color: #0f172a;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .day-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #cbd5e1;
+        }
+
+        .day-title {
+            margin: 0;
+            font-size: 1.125rem;
+        }
+
+        .sun-times {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px 16px;
+            color: #475569;
+            font-size: 0.75rem;
+        }
+
+        .sun-time {
+            white-space: nowrap;
+        }
+
+        .chart-legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 18px;
+            margin-bottom: 4px;
+            color: #475569;
+            font-size: 0.75rem;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .swatch {
+            display: inline-block;
+            width: 18px;
+            height: 3px;
+            border-radius: 2px;
+        }
+
+        .swatch.temperature { background: #ea580c; }
+        .swatch.wind { background: #0369a1; }
+        .swatch.precipitation {
+            height: 10px;
+            background: #7dd3fc;
+        }
+
+        .chart {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .chart text {
+            fill: #475569;
+            font: 13px system-ui, -apple-system, sans-serif;
+        }
+
+        .chart .axis-title {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .chart .grid-line {
+            stroke: #cbd5e1;
+            stroke-width: 1;
+        }
+
+        .chart .axis-line {
+            stroke: #64748b;
+            stroke-width: 1;
+        }
+
+        .chart .extreme-point {
+            fill: #ea580c;
+            stroke: #fff;
+            stroke-width: 2px;
+        }
+
+        .chart .point-label {
+            fill: #9a3412;
+            stroke: #e5e7eb;
+            stroke-width: 3px;
+            paint-order: stroke;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .credits {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #64748b;
+            color: #cbd5e1;
+            font-size: 0.75rem;
+            line-height: 1.5;
+        }
+
+        .credits a { color: #bae6fd; }
+        .credits p { margin: 0 0 6px; }
+
+        .credit-section + .credit-section {
+            margin-top: 12px;
+        }
+
+        .credit-heading {
+            margin: 0 0 6px;
+            color: #e5e7eb;
+            font-size: 0.875rem;
+        }
+
+        .credits ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .credits li + li {
+            margin-top: 4px;
+        }
+
+        .hidden { display: none; }
+
+        #refresh-data-button {
+            margin-left: 4px;
+            padding: 1px;
+            border: 0;
+            background: transparent;
+            font-size: 1rem;
+            line-height: 1;
+            vertical-align: top;
+        }
+
+        .source-notice {
+            margin-top: 10px !important;
+            padding-top: 8px;
+            border-top: 1px dashed #64748b;
+        }
+
+        .copyright {
+            margin-top: 6px !important;
+            padding-top: 8px;
+            border-top: 1px dashed #64748b;
+        }
+
+        .location-manager {
+            margin-bottom: 24px;
+            padding: 18px;
+            border: 1px solid #f1f5f9;
+            border-radius: 16px;
+            background: #e5e7eb;
+            color: #0f172a;
+        }
+
+        .location-manager h2,
+        .location-manager h3 {
+            margin: 0 0 12px;
+        }
+
+        .location-list {
+            display: grid;
+            gap: 8px;
+            margin: 0 0 20px;
+            padding: 0;
+            list-style: none;
+        }
+
+        .location-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .location-select {
+            flex: 1 1 220px;
+            text-align: left;
+        }
+
+        .location-select[aria-pressed="true"] {
+            border-color: #0369a1;
+            background: #e0f2fe;
+        }
+
+        .location-form {
+            display: grid;
+            gap: 12px;
+            max-width: 32rem;
+        }
+
+        .location-form label {
+            display: grid;
+            gap: 4px;
+            color: #334155;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .location-form input {
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #94a3b8;
+            border-radius: 8px;
+            background: #fff;
+            color: #0f172a;
+            font: inherit;
+        }
+
+        .location-form input:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 1px;
+        }
+
+        .location-form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .location-message {
+            margin: 0 0 12px;
+            color: #991b1b;
+            font-size: 0.875rem;
+        }
+
+        .map-panel {
+            margin-bottom: 24px;
+            padding: 18px;
+            border: 1px solid #f1f5f9;
+            border-radius: 16px;
+            background: #e5e7eb;
+            color: #0f172a;
+        }
+
+        .map-panel h2 {
+            margin: 0 0 8px;
+            font-size: 1.125rem;
+        }
+
+        .map-panel p {
+            margin: 0 0 12px;
+            color: #475569;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        #location-map {
+            width: 100%;
+            height: 420px;
+            min-height: 300px;
+            border-radius: 10px;
+            background: #cbd5e1;
+        }
+
+        @media (max-width: 480px) {
+            header { margin-bottom: 24px; }
+            h1 { font-size: 1.3rem; }
+            .card { padding: 14px 10px; }
+            .day-heading { align-items: flex-start; gap: 8px; }
+            .day-title { font-size: 1rem; }
+            .sun-times {
+                display: grid;
+                gap: 4px;
+                font-size: 0.6875rem;
+            }
+            .chart text { font-size: 12px; }
+            .chart .axis-title { font-size: 11px; }
+            .location-manager { padding: 14px; }
+            .location-row { align-items: stretch; }
+        }

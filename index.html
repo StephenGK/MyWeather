@@ -1,0 +1,189 @@
+<!--
+    My Weather Dashboard
+    Author: Stephen G Keilholz
+    Required Notice: Copyright (c) 2026 Stephen G Keilholz
+
+    Original project code is licensed under the PolyForm Noncommercial License 1.0.0:
+    https://polyformproject.org/licenses/noncommercial/1.0.0.html
+    Commercial use is not permitted. This license does not cover third-party data,
+    images, trademarks, or other materials, which remain subject to their own terms.
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Weather Dashboard</title>
+    <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin="anonymous">
+        <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <main class="max-w">
+        <header>
+            <h1>My Weather Dashboard</h1>
+            <p class="subtitle">
+                <button
+                    id="location-toggle"
+                    class="subtitle-action"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="location-manager">
+                    <span id="subtitle-location"></span>
+                </button>
+                · 7-day hourly forecast
+            </p>
+        </header>
+
+        <section id="location-manager" class="location-manager hidden" aria-labelledby="locations-heading">
+            <h2 id="locations-heading">Manage locations</h2>
+            <p id="location-error" class="location-message hidden" role="alert"></p>
+            <p id="location-empty" class="hidden">No locations saved. Add one below.</p>
+            <ul id="location-list" class="location-list"></ul>
+
+            <button
+                id="map-toggle"
+                type="button"
+                aria-expanded="false"
+                aria-controls="map-panel">
+                Show map view
+            </button>
+
+            <h3 id="location-form-heading">Add a location</h3>
+            <form id="location-form" class="location-form">
+                <input id="location-edit-id" type="hidden">
+
+                <label>
+                    Name
+                    <input id="location-name" type="text" maxlength="80" required>
+                </label>
+                <label>
+                    Latitude
+                    <input id="location-latitude" type="number" min="-90" max="90" step="any" required>
+                </label>
+                <label>
+                    Longitude
+                    <input id="location-longitude" type="number" min="-180" max="180" step="any" required>
+                </label>
+
+                <div class="location-form-actions">
+                    <button id="location-save" type="submit">Add location</button>
+                    <button id="location-cancel" type="button">Clear form</button>
+                    <button id="location-done" type="button">Done</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="map-panel" class="map-panel hidden" aria-labelledby="map-heading">
+            <h2 id="map-heading">Choose a location on the map</h2>
+            <p>
+                Double-click or double-tap a point to fill the location fields.
+                If Name is blank, a nearby address will be looked up using Nominatim.
+                The selected coordinates are sent to that service.
+            </p>
+            <div id="location-map" role="region" aria-label="Interactive location map"></div>
+        </section>
+
+        <div id="dashboard-content">
+            <div id="loading" role="status">Fetching the latest forecast...</div>
+            <div id="error" class="hidden" role="alert">
+                <span id="error-message"></span>
+                <button id="refresh-button" type="button">Retry</button>
+            </div>
+            <section id="forecast" class="forecast" aria-label="Seven-day weather forecast"></section>
+
+
+            <footer id="credits" class="credits hidden">
+                <section class="credit-section" aria-labelledby="retrieval-heading">
+                    <h2 id="retrieval-heading" class="credit-heading">Data retrieval</h2>
+                    <p>
+                        Data retrieved at <time id="retrieved-at"></time> Eastern Time.
+                        <button id="refresh-data-button" type="button"
+                            aria-label="Refresh weather data" title="Refresh weather data">🔄</button>
+                    </p>
+                </section>
+                <section class="credit-section" aria-labelledby="sources-heading">
+                    <h2 id="sources-heading" class="credit-heading">Data sources</h2>
+                    <ul>
+                        <li>
+                            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo forecast API</a>
+                            — hourly weather and sunrise/sunset times.
+                        </li>
+                        <li>
+                            <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo terms</a>
+                            — data and attribution information.
+                        </li>
+                        <li>
+                            <a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>
+                            — interactive map library.
+                        </li>
+                        <li>
+                            Map tiles and geographic data:
+                            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+                                © OpenStreetMap contributors
+                            </a>
+                            (ODbL).
+                        </li>
+                        <li>
+                            Address lookup:
+                            <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">Nominatim</a>.
+                            See the <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">
+                                Nominatim usage policy
+                            </a>.
+                        </li>
+                    </ul>
+                    <p class="source-notice">
+                        Weather information is reformatted for display and is not an official government forecast.
+                    </p>
+                    <p class="copyright">
+                        © 2026 Stephen G Keilholz. <a href="https://polyformproject.org/licenses/noncommercial/1.0.0.html" target="_blank" rel="noopener noreferrer">License</a>.
+                    </p>
+                </section>
+            </footer>
+        </div>
+    </main>
+    <template id="forecast-card-template">
+        <article class="card">
+            <div class="day-heading">
+                <h2 class="day-title" data-day-title></h2>
+                <div class="sun-times" aria-label="Sunrise and sunset">
+                    <span class="sun-time"><span aria-hidden="true">🌅</span>
+                        Sunrise: <time data-sunrise></time></span>
+                    <span class="sun-time"><span aria-hidden="true">🌇</span>
+                        Sunset: <time data-sunset></time></span>
+                </div>
+            </div>
+            <div class="chart-legend">
+                <span class="legend-item"><span class="swatch temperature" aria-hidden="true"></span>
+                    Temperature (°F) · left axis</span>
+                <span class="legend-item"><span class="swatch wind" aria-hidden="true"></span>
+                    Wind speed (mph) · right axis</span>
+                <span class="legend-item"><span class="swatch precipitation" aria-hidden="true"></span>
+                    Precipitation probability</span>
+            </div>
+            <svg class="chart" data-weather-chart></svg>
+        </article>
+    </template>
+    <template id="current-location-template">
+        <li class="location-row">
+            <button type="button" class="location-select" data-location-select></button>
+        </li>
+    </template>
+    <template id="saved-location-template">
+        <li class="location-row">
+            <button type="button" class="location-select" data-location-select></button>
+            <button type="button" data-location-edit>Edit</button>
+            <button type="button" data-location-delete>Delete</button>
+        </li>
+    </template>
+    <script
+        src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin="anonymous">
+    </script>
+    <script src="index.js" defer></script>
+</body>
+</html>

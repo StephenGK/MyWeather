@@ -1,538 +1,3 @@
-<!--
-    My Weather Dashboard
-    Author: Stephen G Keilholz
-    Required Notice: Copyright (c) 2026 Stephen G Keilholz
-
-    Original project code is licensed under the PolyForm Noncommercial License 1.0.0:
-    https://polyformproject.org/licenses/noncommercial/1.0.0.html
-    Commercial use is not permitted. This license does not cover third-party data,
-    images, trademarks, or other materials, which remain subject to their own terms.
--->
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Weather Dashboard</title>
-    <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-    crossorigin="anonymous">
-    <style>
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: clamp(12px, 4vw, 24px);
-            background: #374151;
-            color: #e5e7eb;
-            font-family: system-ui, -apple-system, sans-serif;
-        }
-
-        .max-w {
-            max-width: 56rem;
-            margin: 0 auto;
-        }
-
-        header {
-            margin-bottom: 32px;
-            text-align: center;
-        }
-
-        h1 {
-            margin: 0;
-            color: #f8fafc;
-            font-size: clamp(1.5rem, 5vw, 1.875rem);
-        }
-
-        .subtitle {
-            margin: 8px 0 0;
-            color: #cbd5e1;
-        }
-
-        .subtitle-action {
-            padding: 0;
-            border: 0;
-            background: transparent;
-            color: inherit;
-            font: inherit;
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
-
-        .subtitle-action:hover {
-            color: #f8fafc;
-        }
-
-        #loading {
-            padding: 48px 0;
-            color: #cbd5e1;
-            text-align: center;
-        }
-
-        #error {
-            margin-bottom: 24px;
-            padding: 16px;
-            border: 1px solid #fecaca;
-            border-radius: 12px;
-            background: #fef2f2;
-            color: #991b1b;
-        }
-
-        #error-message {
-            display: block;
-            margin-bottom: 12px;
-        }
-
-        button {
-            padding: 8px 14px;
-            border: 1px solid #94a3b8;
-            border-radius: 9999px;
-            background: #f8fafc;
-            color: #0f172a;
-            font: inherit;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        button:focus-visible {
-            outline: 3px solid #38bdf8;
-            outline-offset: 2px;
-        }
-
-        .forecast {
-            display: grid;
-            gap: 20px;
-        }
-
-        .card {
-            min-width: 0;
-            padding: 20px;
-            border: 1px solid #f1f5f9;
-            border-radius: 16px;
-            background: #e5e7eb;
-            color: #0f172a;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        }
-
-        .day-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 12px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #cbd5e1;
-        }
-
-        .day-title {
-            margin: 0;
-            font-size: 1.125rem;
-        }
-
-        .sun-times {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-            gap: 8px 16px;
-            color: #475569;
-            font-size: 0.75rem;
-        }
-
-        .sun-time {
-            white-space: nowrap;
-        }
-
-        .chart-legend {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 8px 18px;
-            margin-bottom: 4px;
-            color: #475569;
-            font-size: 0.75rem;
-        }
-
-        .legend-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .swatch {
-            display: inline-block;
-            width: 18px;
-            height: 3px;
-            border-radius: 2px;
-        }
-
-        .swatch.temperature { background: #ea580c; }
-        .swatch.wind { background: #0369a1; }
-        .swatch.precipitation {
-            height: 10px;
-            background: #7dd3fc;
-        }
-
-        .chart {
-            display: block;
-            width: 100%;
-            height: auto;
-        }
-
-        .chart text {
-            fill: #475569;
-            font: 13px system-ui, -apple-system, sans-serif;
-        }
-
-        .chart .axis-title {
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        .chart .grid-line {
-            stroke: #cbd5e1;
-            stroke-width: 1;
-        }
-
-        .chart .axis-line {
-            stroke: #64748b;
-            stroke-width: 1;
-        }
-
-        .chart .extreme-point {
-            fill: #ea580c;
-            stroke: #fff;
-            stroke-width: 2px;
-        }
-
-        .chart .point-label {
-            fill: #9a3412;
-            stroke: #e5e7eb;
-            stroke-width: 3px;
-            paint-order: stroke;
-            font-size: 14px;
-            font-weight: 700;
-        }
-
-        .credits {
-            margin-top: 24px;
-            padding-top: 16px;
-            border-top: 1px solid #64748b;
-            color: #cbd5e1;
-            font-size: 0.75rem;
-            line-height: 1.5;
-        }
-
-        .credits a { color: #bae6fd; }
-        .credits p { margin: 0 0 6px; }
-
-        .credit-section + .credit-section {
-            margin-top: 12px;
-        }
-
-        .credit-heading {
-            margin: 0 0 6px;
-            color: #e5e7eb;
-            font-size: 0.875rem;
-        }
-
-        .credits ul {
-            margin: 0;
-            padding-left: 20px;
-        }
-
-        .credits li + li {
-            margin-top: 4px;
-        }
-
-        .hidden { display: none; }
-
-        #refresh-data-button {
-            margin-left: 4px;
-            padding: 1px;
-            border: 0;
-            background: transparent;
-            font-size: 1rem;
-            line-height: 1;
-            vertical-align: top;
-        }
-
-        .source-notice {
-            margin-top: 10px !important;
-            padding-top: 8px;
-            border-top: 1px dashed #64748b;
-        }
-
-        .copyright {
-            margin-top: 6px !important;
-            padding-top: 8px;
-            border-top: 1px dashed #64748b;
-        }
-
-        .location-manager {
-            margin-bottom: 24px;
-            padding: 18px;
-            border: 1px solid #f1f5f9;
-            border-radius: 16px;
-            background: #e5e7eb;
-            color: #0f172a;
-        }
-
-        .location-manager h2,
-        .location-manager h3 {
-            margin: 0 0 12px;
-        }
-
-        .location-list {
-            display: grid;
-            gap: 8px;
-            margin: 0 0 20px;
-            padding: 0;
-            list-style: none;
-        }
-
-        .location-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-            padding: 10px;
-            border: 1px solid #cbd5e1;
-            border-radius: 10px;
-            background: #f8fafc;
-        }
-
-        .location-select {
-            flex: 1 1 220px;
-            text-align: left;
-        }
-
-        .location-select[aria-pressed="true"] {
-            border-color: #0369a1;
-            background: #e0f2fe;
-        }
-
-        .location-form {
-            display: grid;
-            gap: 12px;
-            max-width: 32rem;
-        }
-
-        .location-form label {
-            display: grid;
-            gap: 4px;
-            color: #334155;
-            font-size: 0.875rem;
-            font-weight: 600;
-        }
-
-        .location-form input {
-            width: 100%;
-            padding: 9px 10px;
-            border: 1px solid #94a3b8;
-            border-radius: 8px;
-            background: #fff;
-            color: #0f172a;
-            font: inherit;
-        }
-
-        .location-form input:focus-visible {
-            outline: 3px solid #38bdf8;
-            outline-offset: 1px;
-        }
-
-        .location-form-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .location-message {
-            margin: 0 0 12px;
-            color: #991b1b;
-            font-size: 0.875rem;
-        }
-
-        .map-panel {
-            margin-bottom: 24px;
-            padding: 18px;
-            border: 1px solid #f1f5f9;
-            border-radius: 16px;
-            background: #e5e7eb;
-            color: #0f172a;
-        }
-
-        .map-panel h2 {
-            margin: 0 0 8px;
-            font-size: 1.125rem;
-        }
-
-        .map-panel p {
-            margin: 0 0 12px;
-            color: #475569;
-            font-size: 0.875rem;
-            line-height: 1.5;
-        }
-
-        #location-map {
-            width: 100%;
-            height: 420px;
-            min-height: 300px;
-            border-radius: 10px;
-            background: #cbd5e1;
-        }
-
-        @media (max-width: 480px) {
-            header { margin-bottom: 24px; }
-            h1 { font-size: 1.3rem; }
-            .card { padding: 14px 10px; }
-            .day-heading { align-items: flex-start; gap: 8px; }
-            .day-title { font-size: 1rem; }
-            .sun-times {
-                display: grid;
-                gap: 4px;
-                font-size: 0.6875rem;
-            }
-            .chart text { font-size: 12px; }
-            .chart .axis-title { font-size: 11px; }
-            .location-manager { padding: 14px; }
-            .location-row { align-items: stretch; }
-        }
-    </style>
-</head>
-<body>
-    <main class="max-w">
-        <header>
-            <h1>My Weather Dashboard</h1>
-            <p class="subtitle">
-                <button
-                    id="location-toggle"
-                    class="subtitle-action"
-                    type="button"
-                    aria-expanded="false"
-                    aria-controls="location-manager">
-                    <span id="subtitle-location"></span>
-                </button>
-                · 7-day hourly forecast
-            </p>
-        </header>
-
-        <section id="location-manager" class="location-manager hidden" aria-labelledby="locations-heading">
-            <h2 id="locations-heading">Manage locations</h2>
-            <p id="location-error" class="location-message hidden" role="alert"></p>
-            <p id="location-empty" class="hidden">No locations saved. Add one below.</p>
-            <ul id="location-list" class="location-list"></ul>
-
-            <button
-                id="map-toggle"
-                type="button"
-                aria-expanded="false"
-                aria-controls="map-panel">
-                Show map view
-            </button>
-
-            <h3 id="location-form-heading">Add a location</h3>
-            <form id="location-form" class="location-form">
-                <input id="location-edit-id" type="hidden">
-
-                <label>
-                    Name
-                    <input id="location-name" type="text" maxlength="80" required>
-                </label>
-                <label>
-                    Latitude
-                    <input id="location-latitude" type="number" min="-90" max="90" step="any" required>
-                </label>
-                <label>
-                    Longitude
-                    <input id="location-longitude" type="number" min="-180" max="180" step="any" required>
-                </label>
-
-                <div class="location-form-actions">
-                    <button id="location-save" type="submit">Add location</button>
-                    <button id="location-cancel" type="button">Clear form</button>
-                    <button id="location-done" type="button">Done</button>
-                </div>
-            </form>
-        </section>
-
-        <section id="map-panel" class="map-panel hidden" aria-labelledby="map-heading">
-            <h2 id="map-heading">Choose a location on the map</h2>
-            <p>
-                Double-click or double-tap a point to fill the location fields.
-                If Name is blank, a nearby address will be looked up using Nominatim.
-                The selected coordinates are sent to that service.
-            </p>
-            <div id="location-map" role="region" aria-label="Interactive location map"></div>
-        </section>
-
-        <div id="dashboard-content">
-            <div id="loading" role="status">Fetching the latest forecast...</div>
-            <div id="error" class="hidden" role="alert">
-                <span id="error-message"></span>
-                <button id="refresh-button" type="button">Retry</button>
-            </div>
-            <section id="forecast" class="forecast" aria-label="Seven-day weather forecast"></section>
-
-
-            <footer id="credits" class="credits hidden">
-                <section class="credit-section" aria-labelledby="retrieval-heading">
-                    <h2 id="retrieval-heading" class="credit-heading">Data retrieval</h2>
-                    <p>
-                        Data retrieved at <time id="retrieved-at"></time> Eastern Time.
-                        <button id="refresh-data-button" type="button"
-                            aria-label="Refresh weather data" title="Refresh weather data">🔄</button>
-                    </p>
-                </section>
-                <section class="credit-section" aria-labelledby="sources-heading">
-                    <h2 id="sources-heading" class="credit-heading">Data sources</h2>
-                    <ul>
-                        <li>
-                            <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo forecast API</a>
-                            — hourly weather and sunrise/sunset times.
-                        </li>
-                        <li>
-                            <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo terms</a>
-                            — data and attribution information.
-                        </li>
-                        <li>
-                            <a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>
-                            — interactive map library.
-                        </li>
-                        <li>
-                            Map tiles and geographic data:
-                            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
-                                © OpenStreetMap contributors
-                            </a>
-                            (ODbL).
-                        </li>
-                        <li>
-                            Address lookup:
-                            <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">Nominatim</a>.
-                            See the <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">
-                                Nominatim usage policy
-                            </a>.
-                        </li>
-                    </ul>
-                    <p class="source-notice">
-                        Weather information is reformatted for display and is not an official government forecast.
-                    </p>
-                    <p class="copyright">
-                        © 2026 Stephen G Keilholz. <a href="https://polyformproject.org/licenses/noncommercial/1.0.0.html" target="_blank" rel="noopener noreferrer">License</a>.
-                    </p>
-                </section>
-            </footer>
-        </div>
-    </main>
-    <script
-        src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-        crossorigin="anonymous">
-    </script>
-    <script>
         const TIME_ZONE = 'America/New_York';
         const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -873,7 +338,7 @@
             return path;
         }
 
-        function makeChart(day) {
+        function makeChart(day, chart) {
             const width = 1000;
             const height = 300;
             const left = 74;
@@ -906,12 +371,12 @@
                 top + (temperatureMax - value) / (temperatureMax - temperatureMin) * plotHeight;
             const yForWind = value => top + (windMax - value) / windMax * plotHeight;
 
-            const chart = svgElement('svg', {
-                class: 'chart',
-                viewBox: `0 0 ${width} ${height}`,
-                role: 'img',
-                'aria-labelledby': `${day.date}-chart-title ${day.date}-chart-description`
-            });
+            chart.setAttribute('viewBox', `0 0 ${width} ${height}`);
+            chart.setAttribute('role', 'img');
+            chart.setAttribute(
+                'aria-labelledby',
+                `${day.date}-chart-title ${day.date}-chart-description`
+            );
 
             chart.append(
                 svgElement('title', { id: `${day.date}-chart-title` },
@@ -1263,53 +728,19 @@
                     throw new Error('Open-Meteo data failure: hourly data is missing for one or more days.');
                 }
 
+                const cards = document.createDocumentFragment();
+                const cardTemplate = document.getElementById('forecast-card-template');
                 data.daily.time.forEach(date => {
                     const day = days[date];
-                    const card = document.createElement('article');
-                    card.className = 'card';
-
-                    const heading = document.createElement('div');
-                    heading.className = 'day-heading';
-
-                    const title = document.createElement('h2');
-                    title.className = 'day-title';
-                    title.textContent = formatDate(day.date);
-
-                    const sunTimes = document.createElement('div');
-                    sunTimes.className = 'sun-times';
-                    sunTimes.setAttribute('aria-label', 'Sunrise and sunset');
-                    sunTimes.innerHTML = `
-                        <span class="sun-time"><span aria-hidden="true">🌅</span>
-                            Sunrise: ${formatClock(day.sunrise)}</span>
-                        <span class="sun-time"><span aria-hidden="true">🌇</span>
-                            Sunset: ${formatClock(day.sunset)}</span>
-                    `;
-
-                    heading.append(title, sunTimes);
-
-                    const legend = document.createElement('div');
-                    legend.className = 'chart-legend';
-
-                    [
-                        ['temperature', 'Temperature (°F) · left axis'],
-                        ['wind', 'Wind speed (mph) · right axis'],
-                        ['precipitation', 'Precipitation probability']
-                    ].forEach(([kind, label]) => {
-                        const item = document.createElement('span');
-                        item.className = 'legend-item';
-
-                        const swatch = document.createElement('span');
-                        swatch.className = `swatch ${kind}`;
-                        swatch.setAttribute('aria-hidden', 'true');
-
-                        item.append(swatch, document.createTextNode(label));
-                        legend.appendChild(item);
-                    });
-
-                    card.append(heading, legend, makeChart(day));
-                    forecast.appendChild(card);
+                    const card = cardTemplate.content.firstElementChild.cloneNode(true);
+                    card.querySelector('[data-day-title]').textContent = formatDate(day.date);
+                    card.querySelector('[data-sunrise]').textContent = formatClock(day.sunrise);
+                    card.querySelector('[data-sunset]').textContent = formatClock(day.sunset);
+                    makeChart(day, card.querySelector('[data-weather-chart]'));
+                    cards.appendChild(card);
                 });
 
+                forecast.appendChild(cards);
                 document.getElementById('loading').classList.add('hidden');
                 showCredits();
             } catch (error) {
@@ -1454,12 +885,9 @@
             const locations = locationState?.locations || [];
             empty.classList.toggle('hidden', locations.length > 0);
 
-            const currentRow = document.createElement('li');
-            currentRow.className = 'location-row';
-
-            const currentSelect = document.createElement('button');
-            currentSelect.type = 'button';
-            currentSelect.className = 'location-select';
+            const currentRow = document.getElementById('current-location-template')
+                .content.firstElementChild.cloneNode(true);
+            const currentSelect = currentRow.querySelector('[data-location-select]');
             currentSelect.textContent =
                 `${CURRENT_LOCATION_NAME} — Latitude: ${formatCoordinate(currentLocation.latitude)}, `
                 + `Longitude: ${formatCoordinate(currentLocation.longitude)}`;
@@ -1469,16 +897,12 @@
             );
             currentSelect.addEventListener('click', selectCurrentLocation);
 
-            currentRow.appendChild(currentSelect);
             list.appendChild(currentRow);
 
             locations.forEach(location => {
-                const row = document.createElement('li');
-                row.className = 'location-row';
-
-                const select = document.createElement('button');
-                select.type = 'button';
-                select.className = 'location-select';
+                const row = document.getElementById('saved-location-template')
+                    .content.firstElementChild.cloneNode(true);
+                const select = row.querySelector('[data-location-select]');
                 select.textContent = `${location.name} (${location.latitude}, ${location.longitude})`;
                 select.setAttribute('aria-pressed', String(location.id === selectedLocation?.id));
                 select.addEventListener('click', () => {
@@ -1495,9 +919,7 @@
                     }
                 });
 
-                const edit = document.createElement('button');
-                edit.type = 'button';
-                edit.textContent = 'Edit';
+                const edit = row.querySelector('[data-location-edit]');
                 edit.setAttribute('aria-label', `Edit ${location.name}`);
                 edit.addEventListener('click', () => {
                     document.getElementById('location-edit-id').value = location.id;
@@ -1510,9 +932,7 @@
                     document.getElementById('location-name').focus();
                 });
 
-                const remove = document.createElement('button');
-                remove.type = 'button';
-                remove.textContent = 'Delete';
+                const remove = row.querySelector('[data-location-delete]');
                 remove.setAttribute('aria-label', `Delete ${location.name}`);
                 remove.addEventListener('click', () => {
                     if (!window.confirm(`Delete "${location.name}"?`)) return;
@@ -1539,7 +959,6 @@
                     }
                 });
 
-                row.append(select, edit, remove);
                 list.appendChild(row);
             });
 
@@ -1703,8 +1122,3 @@
                 );
             });
         }
-
-
-    </script>
-</body>
-</html>
