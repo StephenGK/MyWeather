@@ -1,7 +1,7 @@
 <!--
     My Weather Dashboard
     Author: Stephen G Keilholz
-    Copyright (c) 2026 Stephen G Keilholz
+    Required Notice: Copyright (c) 2026 Stephen G Keilholz
 
     Original project code is licensed under the PolyForm Noncommercial License 1.0.0:
     https://polyformproject.org/licenses/noncommercial/1.0.0.html
@@ -256,6 +256,12 @@
             border-top: 1px dashed #64748b;
         }
 
+        .copyright {
+            margin-top: 6px !important;
+            padding-top: 8px;
+            border-top: 1px dashed #64748b;
+        }
+
         .location-manager {
             margin-bottom: 24px;
             padding: 18px;
@@ -499,6 +505,9 @@
                     </ul>
                     <p class="source-notice">
                         Weather information is reformatted for display and is not an official government forecast.
+                    </p>
+                    <p class="copyright">
+                        © 2026 Stephen G Keilholz. <a href="https://polyformproject.org/licenses/noncommercial/1.0.0.html" target="_blank" rel="noopener noreferrer">License</a>.
                     </p>
                 </section>
             </footer>
@@ -816,6 +825,11 @@
             }).format(new Date(Date.UTC(2020, 0, 1, hour, minute)));
         }
 
+        function formatHour(hour) {
+            const displayHour = hour % 12 || 12;
+            return `${displayHour} ${displayHour == 12 ? hour >= 12 ? 'PM' : 'AM' : ''}`;
+        }
+
         function svgElement(name, attributes = {}, text = '') {
             const element = document.createElementNS(SVG_NS, name);
             Object.entries(attributes).forEach(([key, value]) => {
@@ -956,7 +970,7 @@
                 }, 'Wind (mph)')
             );
 
-            [0, 6, 12, 18].forEach(hour => {
+            [0,2,3, 4,5, 6, 7, 8,9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22].forEach(hour => {
                 const index = day.hours.findIndex(item =>
                     Number(item.time.slice(11, 13)) === hour
                 );
@@ -966,7 +980,7 @@
                     x: left + hour / 24 * plotWidth,
                     y: height - 14,
                     'text-anchor': hour === 0 ? 'start' : 'middle'
-                }, formatClock(day.hours[index].time)));
+                }, formatHour(index)));
             });
 
             chart.appendChild(svgElement('text', {
