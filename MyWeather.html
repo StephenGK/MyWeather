@@ -250,6 +250,16 @@
 
         .hidden { display: none; }
 
+        #refresh-data-button {
+            margin-left: 4px;
+            padding: 2px 6px;
+            border: 0;
+            background: transparent;
+            font-size: 1rem;
+            line-height: 1;
+            vertical-align: top;
+        }
+
         .source-notice {
             margin-top: 10px !important;
             padding-top: 8px;
@@ -471,7 +481,11 @@
             <footer id="credits" class="credits hidden">
                 <section class="credit-section" aria-labelledby="retrieval-heading">
                     <h2 id="retrieval-heading" class="credit-heading">Data retrieval</h2>
-                    <p>Data retrieved at <time id="retrieved-at"></time> Eastern Time.</p>
+                    <p>
+                        Data retrieved at <time id="retrieved-at"></time> Eastern Time.
+                        <button id="refresh-data-button" type="button"
+                            aria-label="Refresh weather data" title="Refresh weather data">🔄</button>
+                    </p>
                 </section>
                 <section class="credit-section" aria-labelledby="sources-heading">
                     <h2 id="sources-heading" class="credit-heading">Data sources</h2>
@@ -1649,6 +1663,7 @@
         });
 
         document.getElementById('refresh-button').addEventListener('click', updateForecast);
+        document.getElementById('refresh-data-button').addEventListener('click', updateForecast);
         initializeLocations();
 
         function hasCoordinates(location) {
