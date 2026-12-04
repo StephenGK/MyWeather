@@ -839,9 +839,9 @@
             }).format(new Date(Date.UTC(2020, 0, 1, hour, minute)));
         }
 
-        function formatHour(hour) {
+        function formatHour(hour, startHour) {
             const displayHour = hour % 12 || 12;
-            return `${displayHour} ${displayHour == 12 ? hour >= 12 ? 'PM' : 'AM' : ''}`;
+            return `${displayHour} ${(displayHour == 12 || hour == startHour) ? hour >= 12 ? 'P' : 'A' : ''}`;
         }
 
         function svgElement(name, attributes = {}, text = '') {
@@ -984,7 +984,10 @@
                 }, 'Wind (mph)')
             );
 
-            [0,2,3, 4,5, 6, 7, 8,9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22].forEach(hour => {
+            // Planning for future enhancement: allow the user to select a time range (i.e. daylight hours) for the chart.
+            let startHour = 0;
+            let endHour = 24;
+            for (let hour = startHour; hour < endHour; hour++) {
                 const index = day.hours.findIndex(item =>
                     Number(item.time.slice(11, 13)) === hour
                 );
@@ -993,15 +996,15 @@
                 chart.appendChild(svgElement('text', {
                     x: left + hour / 24 * plotWidth,
                     y: height - 14,
-                    'text-anchor': hour === 0 ? 'start' : 'middle'
-                }, formatHour(index)));
-            });
+                    'text-anchor': hour === 0 ? 'middle' : 'middle'
+                }, formatHour(hour, startHour)));
+            };
 
-            chart.appendChild(svgElement('text', {
-                x: width - right,
-                y: height - 14,
-                'text-anchor': 'end'
-            }, '12 AM'));
+            // chart.appendChild(svgElement('text', {
+            //     x: width - right,
+            //     y: height - 14,
+            //     'text-anchor': 'end'
+            // }, '12 A'));
 
             chart.append(
                 svgElement('path', {
