@@ -8,7 +8,10 @@ The app separates its markup, styles, and behavior across [index.html](/c:/Users
 
 - Uses browser geolocation for the current location
 - Adds, edits, deletes, and persists named locations
-- Stores location preferences in browser local storage
+- Copies current-location coordinates into the add-location form
+- Rounds displayed and saved coordinates to six decimal places
+- Reorders saved locations by dragging, including long-press dragging on touch devices
+- Stores location preferences and dashboard settings in browser local storage
 - Provides an interactive Leaflet/OpenStreetMap location picker
 - Displays seven daily cards with hourly weather data
 - Charts:

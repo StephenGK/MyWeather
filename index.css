@@ -1,3 +1,7 @@
+/* ==========================================================================
+   Dashboard
+   Page shell, forecast charts, data credits, and shared display utilities.
+   ========================================================================== */
 *, *::before, *::after {
             box-sizing: border-box;
         }
@@ -18,6 +22,18 @@
         header {
             margin-bottom: 32px;
             text-align: center;
+        }
+
+        /* Balanced side columns keep the title centered beside the right-side control. */
+        .header-title-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-title-row h1 {
+            grid-column: 2;
         }
 
         h1 {
@@ -43,6 +59,19 @@
 
         .subtitle-action:hover {
             color: #f8fafc;
+        }
+
+        .settings-toggle {
+            display: grid;
+            grid-column: 3;
+            justify-self: end;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            border-radius: 50%;
+            font-size: 1.35rem;
+            line-height: 1;
         }
 
         #loading {
@@ -170,9 +199,28 @@
             font-weight: 600;
         }
 
+        .chart .temperature-axis-title {
+            fill: #ea580c;
+        }
+
+        .chart .wind-axis-title {
+            fill: #0369a1;
+        }
+
         .chart .grid-line {
             stroke: #cbd5e1;
             stroke-width: 1;
+        }
+
+        .chart .hour-line {
+            stroke: #cbd5e1;
+            stroke-width: 1;
+        }
+
+        .chart .freeze-line {
+            stroke: #0369a1;
+            stroke-dasharray: 6 4;
+            stroke-width: 2;
         }
 
         .chart .axis-line {
@@ -186,6 +234,7 @@
             stroke-width: 2px;
         }
 
+        /* Stroke is painted beneath SVG label text to preserve contrast on chart lines. */
         .chart .point-label {
             fill: #9a3412;
             stroke: #e5e7eb;
@@ -193,6 +242,42 @@
             paint-order: stroke;
             font-size: 14px;
             font-weight: 700;
+        }
+
+        .chart .temperature-value-label {
+            fill: #9a3412;
+            stroke: #e5e7eb;
+            stroke-width: 3px;
+            paint-order: stroke;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .chart .wind-speed-label {
+            fill: #075985;
+            stroke: #e5e7eb;
+            stroke-width: 3px;
+            paint-order: stroke;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .chart .wind-direction-arrow {
+            fill: #0369a1;
+            stroke: #e5e7eb;
+            stroke-width: 2px;
+            paint-order: stroke;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .chart .precipitation-label {
+            fill: #075985;
+            stroke: #e5e7eb;
+            stroke-width: 3px;
+            paint-order: stroke;
+            font-size: 11px;
+            font-weight: 600;
         }
 
         .credits {
@@ -226,8 +311,10 @@
             margin-top: 4px;
         }
 
+        /* Script-controlled panels and status elements share this visibility utility. */
         .hidden { display: none; }
 
+        /* Align the inline refresh control with the first line of its credit text. */
         #refresh-data-button {
             margin-left: 4px;
             padding: 1px;
@@ -238,6 +325,7 @@
             vertical-align: top;
         }
 
+        /* Override the general credits paragraph spacing for these separated notices. */
         .source-notice {
             margin-top: 10px !important;
             padding-top: 8px;
@@ -250,18 +338,46 @@
             border-top: 1px dashed #64748b;
         }
 
-        .location-manager {
-            margin-bottom: 24px;
-            padding: 18px;
-            border: 1px solid #f1f5f9;
-            border-radius: 16px;
-            background: #e5e7eb;
-            color: #0f172a;
+        @media (max-width: 480px) {
+            header { margin-bottom: 24px; }
+            h1 { font-size: 1.3rem; }
+            .card { padding: 14px 10px; }
+            .day-heading { align-items: flex-start; gap: 8px; }
+            .day-title { font-size: 1rem; }
+            .sun-times {
+                display: grid;
+                gap: 4px;
+                font-size: 0.6875rem;
+            }
+            .chart text { font-size: 12px; }
+            .chart .axis-title { font-size: 11px; }
         }
 
-        .location-manager h2,
+        /* ==========================================================================
+           Location Management
+           Saved locations, coordinate forms, and the map picker.
+           ========================================================================== */
+        button[data-location-copy]:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
         .location-manager h3 {
             margin: 0 0 12px;
+        }
+
+        .location-manager-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .location-manager-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
         }
 
         .location-list {
@@ -281,6 +397,41 @@
             border: 1px solid #cbd5e1;
             border-radius: 10px;
             background: #f8fafc;
+        }
+
+        .location-row.location-dragging {
+            opacity: 0.55;
+        }
+
+        /* Inset shadows show drop positions without changing row dimensions. */
+        .location-row.location-drop-before {
+            box-shadow: inset 0 3px #0369a1;
+        }
+
+        .location-row.location-drop-after {
+            box-shadow: inset 0 -3px #0369a1;
+        }
+
+        /* Disable browser touch gestures and text selection while this handle is dragged. */
+        .location-drag-handle {
+            display: grid;
+            flex: 0 0 36px;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border: 1px solid #94a3b8;
+            border-radius: 8px;
+            background: #e2e8f0;
+            color: #475569;
+            cursor: grab;
+            font-size: 1.25rem;
+            line-height: 1;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .location-drag-handle:active {
+            cursor: grabbing;
         }
 
         .location-select {
@@ -364,18 +515,191 @@
         }
 
         @media (max-width: 480px) {
-            header { margin-bottom: 24px; }
-            h1 { font-size: 1.3rem; }
-            .card { padding: 14px 10px; }
-            .day-heading { align-items: flex-start; gap: 8px; }
-            .day-title { font-size: 1rem; }
-            .sun-times {
-                display: grid;
-                gap: 4px;
-                font-size: 0.6875rem;
-            }
-            .chart text { font-size: 12px; }
-            .chart .axis-title { font-size: 11px; }
-            .location-manager { padding: 14px; }
             .location-row { align-items: stretch; }
+        }
+
+        /* ==========================================================================
+           Settings Management
+           Settings panel, controls, and responsive layout.
+           ========================================================================== */
+        /* Both panels share a frame so their outer edges remain aligned. */
+        .settings-panel,
+        .location-manager {
+            width: 100%;
+            margin-bottom: 24px;
+            padding: 18px;
+            border: 1px solid #f1f5f9;
+            border-radius: 16px;
+            background: #e5e7eb;
+            color: #0f172a;
+        }
+
+        .settings-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .settings-header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .settings-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .settings-error {
+            margin: -4px 0 16px;
+            padding: 10px 12px;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            background: #fef2f2;
+            color: #991b1b;
+            font-size: 0.875rem;
+        }
+
+        .settings-groups {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .settings-group {
+            min-width: 0;
+            margin: 0;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+        }
+
+        .settings-group legend {
+            padding: 0 6px;
+            font-weight: 700;
+        }
+
+        .setting-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .setting-toggle,
+        .setting-number {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .setting-toggle {
+            cursor: pointer;
+        }
+
+        .setting-copy {
+            display: grid;
+            gap: 4px;
+        }
+
+        .setting-label {
+            color: #0f172a;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .setting-description {
+            color: #475569;
+            font-size: 0.75rem;
+            line-height: 1.45;
+        }
+
+        /* Remove native checkbox styling so the following pseudo-element can form a switch. */
+        .settings-switch {
+            position: relative;
+            flex: 0 0 42px;
+            width: 42px;
+            height: 24px;
+            margin: 0;
+            border: 1px solid #64748b;
+            border-radius: 9999px;
+            appearance: none;
+            background: #cbd5e1;
+            cursor: pointer;
+        }
+
+        .settings-switch::before {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #fff;
+            content: "";
+            transition: transform 120ms ease;
+        }
+
+        .settings-switch:checked {
+            border-color: #0369a1;
+            background: #0369a1;
+        }
+
+        .settings-switch:checked::before {
+            transform: translateX(18px);
+        }
+
+        .settings-switch:focus-visible,
+        .setting-number-control input:focus-visible,
+        .setting-number-control select:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 2px;
+        }
+
+        .setting-number-control {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .setting-number-control input,
+        .setting-number-control select {
+            min-width: 0;
+            padding: 8px 10px;
+            border: 1px solid #94a3b8;
+            border-radius: 8px;
+            background: #fff;
+            color: #0f172a;
+            font: inherit;
+        }
+
+        .setting-number-control > input {
+            width: 5.5rem;
+        }
+
+        .setting-refresh {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .setting-refresh .setting-number-control {
+            display: grid;
+            align-content: start;
+            gap: 6px;
+        }
+
+        .setting-refresh .setting-number-control input,
+        .setting-refresh .setting-number-control select {
+            width: 100%;
+        }
+
+        @media (max-width: 480px) {
+            .settings-panel,
+            .location-manager { padding: 14px; }
+            .settings-groups { grid-template-columns: minmax(0, 1fr); }
         }

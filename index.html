@@ -24,7 +24,17 @@
 <body>
     <main class="max-w">
         <header>
-            <h1>My Weather Dashboard</h1>
+            <div class="header-title-row">
+                <h1>My Weather Dashboard</h1>
+                <button
+                    id="settings-toggle"
+                    class="settings-toggle"
+                    type="button"
+                    aria-label="Settings"
+                    title="Settings"
+                    aria-expanded="false"
+                    aria-controls="settings-panel">⚙</button>
+            </div>
             <p class="subtitle">
                 <button
                     id="location-toggle"
@@ -38,8 +48,126 @@
             </p>
         </header>
 
+        <section id="settings-panel" class="settings-panel hidden" aria-labelledby="settings-heading">
+            <div class="settings-header">
+                <h2 id="settings-heading">Settings</h2>
+                <div class="settings-header-actions">
+                    <button id="manage-locations-settings" type="button">Manage locations</button>
+                    <button id="settings-close" type="button">Done</button>
+                </div>
+            </div>
+            <p id="settings-error" class="settings-error hidden" role="alert"></p>
+
+            <div class="settings-groups">
+                <fieldset class="settings-group">
+                    <legend>Chart display</legend>
+                    <div class="setting-list">
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Show daylight only</span>
+                                <span class="setting-description">When enabled, shows twilight and daylight hours only in each chart.</span>
+                            </span>
+                            <input id="show-daylight-only" name="showDaylightOnly" class="settings-switch" type="checkbox">
+                        </label>
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Show freeze line</span>
+                                <span class="setting-description">When enabled, shows a horizontal blue line at 32 degrees on any chart that has 32 degrees within the temperature range.</span>
+                            </span>
+                            <input id="show-freeze-line" name="showFreezeLine" class="settings-switch" type="checkbox" checked>
+                        </label>
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Show hour lines</span>
+                                <span class="setting-description">When enabled, shows light grey vertical lines for each visible hour.</span>
+                            </span>
+                            <input id="show-hour-lines" name="showHourLines" class="settings-switch" type="checkbox" checked>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="settings-group">
+                    <legend>Chart scales</legend>
+                    <div class="setting-list">
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Scale charts to same temperature</span>
+                                <span class="setting-description">When enabled, determines the weekly minimum and maximum temperatures to the nearest 5-degree point and displays all charts with the same scale.</span>
+                            </span>
+                            <input id="scale-charts-temperature" name="scaleChartsTemperature" class="settings-switch" type="checkbox">
+                        </label>
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Scale charts to same windspeed</span>
+                                <span class="setting-description">When enabled, determines the weekly minimum and maximum wind speeds and displays all charts with the same scale.</span>
+                            </span>
+                            <input id="scale-charts-windspeed" name="scaleChartsWindspeed" class="settings-switch" type="checkbox">
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="settings-group">
+                    <legend>Chart labels and legend</legend>
+                    <div class="setting-list">
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Label all temperatures</span>
+                                <span class="setting-description">When enabled, labels each hourly temperature. When disabled, shows only daytime highs and lows and nighttime lows when nighttime hours are shown.</span>
+                            </span>
+                            <input id="label-all-temperatures" name="labelAllTemperatures" class="settings-switch" type="checkbox">
+                        </label>
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Label wind speeds &amp; directions</span>
+                                <span class="setting-description">When enabled, shows wind speed and directional arrows for each hour on the chart; a down arrow indicates winds from the north.</span>
+                            </span>
+                            <input id="label-wind-speeds-directions" name="labelWindSpeedsDirections" class="settings-switch" type="checkbox">
+                        </label>
+                        <div class="setting-number">
+                            <div class="setting-copy">
+                                <label class="setting-label" for="rain-chance-minimum">Label rain chances minimum</label>
+                                <span id="rain-chance-help" class="setting-description">At 0%, rain chances are not labeled. Otherwise, each hour's chance is labeled near the bottom of the chart when it meets or exceeds this value.</span>
+                            </div>
+                            <div class="setting-number-control">
+                                <input id="rain-chance-minimum" name="rainChanceMinimum" type="number" inputmode="numeric" min="0" max="100" step="1" value="10" aria-describedby="rain-chance-help">
+                                <span aria-hidden="true">%</span>
+                            </div>
+                        </div>
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Hide legend</span>
+                                <span class="setting-description">When enabled, hides the legend showing colors for precipitation, temperature, and windspeed.</span>
+                            </span>
+                            <input id="hide-legend" name="hideLegend" class="settings-switch" type="checkbox">
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="settings-group">
+                    <legend>Automatic refresh</legend>
+                    <p class="setting-description">When set to a value greater than zero, automatically reloads after the selected interval has passed.</p>
+                    <div class="setting-refresh">
+                        <div class="setting-number-control">
+                            <label class="setting-label" for="auto-refresh-time">Auto Refresh time</label>
+                            <input id="auto-refresh-time" name="autoRefreshTime" type="number" inputmode="numeric" min="0" max="60" step="1" value="0">
+                        </div>
+                        <div class="setting-number-control">
+                            <label class="setting-label" for="auto-refresh-units">Auto Refresh Units</label>
+                            <select id="auto-refresh-units" name="autoRefreshUnits">
+                                <option value="minutes" selected>Minutes</option>
+                                <option value="hours">Hours</option>
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+        </section>
+
         <section id="location-manager" class="location-manager hidden" aria-labelledby="locations-heading">
-            <h2 id="locations-heading">Manage locations</h2>
+            <div class="location-manager-header">
+                <h2 id="locations-heading" tabindex="-1">Manage locations</h2>
+                <button id="location-done" type="button">Done</button>
+            </div>
             <p id="location-error" class="location-message hidden" role="alert"></p>
             <p id="location-empty" class="hidden">No locations saved. Add one below.</p>
             <ul id="location-list" class="location-list"></ul>
@@ -62,17 +190,16 @@
                 </label>
                 <label>
                     Latitude
-                    <input id="location-latitude" type="number" min="-90" max="90" step="any" required>
+                    <input id="location-latitude" type="number" min="-90" max="90" step="0.000001" required>
                 </label>
                 <label>
                     Longitude
-                    <input id="location-longitude" type="number" min="-180" max="180" step="any" required>
+                    <input id="location-longitude" type="number" min="-180" max="180" step="0.000001" required>
                 </label>
 
                 <div class="location-form-actions">
                     <button id="location-save" type="submit">Add location</button>
                     <button id="location-cancel" type="button">Clear form</button>
-                    <button id="location-done" type="button">Done</button>
                 </div>
             </form>
         </section>
@@ -170,10 +297,13 @@
     <template id="current-location-template">
         <li class="location-row">
             <button type="button" class="location-select" data-location-select></button>
+            <button type="button" data-location-copy>Copy coordinates</button>
         </li>
     </template>
     <template id="saved-location-template">
         <li class="location-row">
+            <span class="location-drag-handle" data-location-drag-handle
+                title="Drag to reorder" aria-hidden="true">⋮⋮</span>
             <button type="button" class="location-select" data-location-select></button>
             <button type="button" data-location-edit>Edit</button>
             <button type="button" data-location-delete>Delete</button>
