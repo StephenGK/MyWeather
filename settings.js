@@ -28,6 +28,7 @@
         ['showButtonText', 'show-button-text']
     ];
     const THEME_MODES = ['light', 'system', 'dark'];
+    const FORECAST_DURATIONS = [3, 7, 14, 16];
 
     /**
      * Manages settings persistence and the settings-panel controls.
@@ -78,9 +79,17 @@
             }
             settings.themeMode = themeMode;
 
+            const forecastDuration = Object.prototype.hasOwnProperty.call(value, 'forecastDuration')
+                ? value.forecastDuration
+                : 7;
+            if (!FORECAST_DURATIONS.includes(forecastDuration)) {
+                throw new Error('Saved forecast duration is invalid.');
+            }
+            settings.forecastDuration = forecastDuration;
+
             if (!Number.isInteger(value.rainChanceMinimum)
                 || value.rainChanceMinimum < 0 || value.rainChanceMinimum > 100) {
-                throw new Error('Saved rain chance minimum is invalid.');
+                throw new Error('Saved precipitation chance minimum is invalid.');
             }
             if (!Number.isInteger(value.autoRefreshTime)
                 || value.autoRefreshTime < 0 || value.autoRefreshTime > 60) {
@@ -103,6 +112,9 @@
                 settings[key] = document.getElementById(id).checked;
             });
             settings.themeMode = document.getElementById('theme-mode').value;
+            settings.forecastDuration = Number(
+                document.getElementById('forecast-duration').value
+            );
             settings.rainChanceMinimum = this.normalizeDigitsOnlyInput(
                 document.getElementById('rain-chance-minimum'),
                 100
@@ -123,11 +135,24 @@
             document.body.classList.toggle('button-text-hidden', !settings.showButtonText);
             document.getElementById('theme-mode').value = settings.themeMode;
             this.applyColorScheme(settings.themeMode);
+            document.getElementById('forecast-duration').value =
+                String(settings.forecastDuration);
+            this.updateForecastDurationLabel(settings.forecastDuration);
             document.getElementById('rain-chance-minimum').value =
                 String(settings.rainChanceMinimum);
             document.getElementById('auto-refresh-time').value =
                 String(settings.autoRefreshTime);
             document.getElementById('auto-refresh-units').value = settings.autoRefreshUnits;
+        }
+
+        /** Updates the forecast duration displayed in the page subtitle. */
+        updateForecastDurationLabel(duration) {
+            document.getElementById('forecast-duration-label').textContent =
+                `${duration}-day hourly forecast`;
+            document.getElementById('forecast').setAttribute(
+                'aria-label',
+                `${duration}-day weather forecast`
+            );
         }
 
         /** Applies the selected or system-preferred color scheme to the document. */
@@ -164,7 +189,8 @@
 
             const needsSettingsMigration = !parsed
                 || !Object.prototype.hasOwnProperty.call(parsed, 'showButtonText')
-                || !Object.prototype.hasOwnProperty.call(parsed, 'themeMode');
+                || !Object.prototype.hasOwnProperty.call(parsed, 'themeMode')
+                || !Object.prototype.hasOwnProperty.call(parsed, 'forecastDuration');
             const settings = this.validate(parsed);
             if (needsSettingsMigration) {
                 try {
@@ -248,6 +274,14 @@
             this.forecast.rerenderForSettings();
         }
 
+        /** Persists the forecast duration and reloads the selected forecast. */
+        handleForecastDurationChange() {
+            const duration = Number(document.getElementById('forecast-duration').value);
+            this.updateForecastDurationLabel(duration);
+            this.persistFromControls();
+            this.forecast.update();
+        }
+
         /** Persists automatic-refresh changes and reschedules the timer. */
         handleAutoRefreshSettingChange() {
             this.persistFromControls();
@@ -265,6 +299,10 @@
 
             this.configureDigitsOnlyInput('rain-chance-minimum', 100);
             this.configureDigitsOnlyInput('auto-refresh-time', 60);
+            document.getElementById('forecast-duration').addEventListener(
+                'change',
+                () => this.handleForecastDurationChange()
+            );
             const chartSettingIds = [
                 'show-daylight-only',
                 'show-freeze-line',

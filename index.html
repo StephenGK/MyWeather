@@ -66,7 +66,7 @@
                     aria-controls="location-manager">
                     <span id="subtitle-location"></span>
                 </button>
-                · 7-day hourly forecast
+                · <span id="forecast-duration-label">7-day hourly forecast</span>
             </p>
         </header>
 
@@ -101,8 +101,8 @@
                         </label>
                         <div class="setting-number">
                             <div class="setting-copy">
-                                <label class="setting-label" for="rain-chance-minimum">Label rain chances minimum</label>
-                                <span id="rain-chance-help" class="setting-description">At 0%, rain chances are not labeled. Otherwise, each hour's chance is labeled near the bottom of the chart when it meets or exceeds this value.</span>
+                                <label class="setting-label" for="rain-chance-minimum">Label precipitation chances minimum</label>
+                                <span id="rain-chance-help" class="setting-description">At 0%, precipitation chances are not labeled. Otherwise, each hour's chance is labeled near the bottom of the chart when it meets or exceeds this value.</span>
                             </div>
                             <div class="setting-number-control">
                                 <input id="rain-chance-minimum" name="rainChanceMinimum" type="number" inputmode="numeric" min="0" max="100" step="1" value="10" aria-describedby="rain-chance-help">
@@ -121,6 +121,20 @@
 
                 <fieldset class="settings-group">
                     <legend>Chart display</legend>
+                    <div class="setting-number">
+                        <div class="setting-copy">
+                            <label class="setting-label" for="forecast-duration">Forecast duration</label>
+                            <span class="setting-description">Choose how many days to include in the forecast.</span>
+                        </div>
+                        <div class="setting-number-control">
+                            <select id="forecast-duration" name="forecastDuration">
+                                <option value="3">3 days</option>
+                                <option value="7" selected>7 days</option>
+                                <option value="14">14 days</option>
+                                <option value="16">16 days</option>
+                            </select>
+                        </div>
+                    </div>
                     <div class="setting-list">
                         <label class="setting-toggle">
                             <span class="setting-copy">
@@ -170,14 +184,14 @@
                         <label class="setting-toggle">
                             <span class="setting-copy">
                                 <span class="setting-label">Scale charts to same temperature</span>
-                                <span class="setting-description">When enabled, determines the weekly minimum and maximum temperatures to the nearest 5-degree point and displays all charts with the same scale.</span>
+                                <span class="setting-description">When enabled, determines the minimum and maximum temperatures across the selected forecast duration to the nearest 5-degree point and displays all charts with the same scale.</span>
                             </span>
                             <input id="scale-charts-temperature" name="scaleChartsTemperature" class="settings-switch" type="checkbox">
                         </label>
                         <label class="setting-toggle">
                             <span class="setting-copy">
                                 <span class="setting-label">Scale charts to same windspeed</span>
-                                <span class="setting-description">When enabled, determines the weekly minimum and maximum wind speeds and displays all charts with the same scale.</span>
+                                <span class="setting-description">When enabled, determines the minimum and maximum wind speeds across the selected forecast duration and displays all charts with the same scale.</span>
                             </span>
                             <input id="scale-charts-windspeed" name="scaleChartsWindspeed" class="settings-switch" type="checkbox">
                         </label>
@@ -305,19 +319,20 @@
             <p id="location-empty" class="hidden">No locations saved. Add one below.</p>
             <ul id="location-list" class="location-list"></ul>
 
-            <button
-                id="map-toggle"
-                class="icon-button"
-                type="button"
-                aria-label="Show map view"
-                title="Show map view"
-                aria-expanded="false"
-                aria-controls="map-panel">
-                <i class="fa-solid fa-map-location-dot button-icon" aria-hidden="true"></i>
-                <span class="button-label" aria-hidden="true">Show map view</span>
-            </button>
-
-            <h3 id="location-form-heading">Add a location</h3>
+            <div class="location-form-header">
+                <h3 id="location-form-heading">Add a location</h3>
+                <button
+                    id="map-toggle"
+                    class="icon-button"
+                    type="button"
+                    aria-label="Show map view"
+                    title="Show map view"
+                    aria-expanded="false"
+                    aria-controls="map-panel">
+                    <i class="fa-solid fa-map-location-dot button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">Show map view</span>
+                </button>
+            </div>
             <form id="location-form" class="location-form">
                 <input id="location-edit-id" type="hidden">
 
@@ -379,7 +394,7 @@
                     <span class="button-label" aria-hidden="true">Retry</span>
                 </button>
             </div>
-            <section id="forecast" class="forecast" aria-label="Seven-day weather forecast"></section>
+            <section id="forecast" class="forecast" aria-label="7-day weather forecast"></section>
 
 
             <footer id="credits" class="credits hidden">
@@ -398,7 +413,7 @@
                     <ul>
                         <li>
                             <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo forecast API</a>
-                            — hourly weather and sunrise/sunset times.
+                            — current and hourly weather, and sunrise/sunset times.
                         </li>
                         <li>
                             <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener noreferrer">Open-Meteo terms</a>

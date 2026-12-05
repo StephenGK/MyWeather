@@ -28,6 +28,7 @@
         'labelWindSpeedsDirections',
         'showButtonText',
         'themeMode',
+        'forecastDuration',
         'rainChanceMinimum',
         'hideLegend',
         'autoRefreshTime',
@@ -43,7 +44,8 @@
         labelWindSpeedsDirections: 'Label wind speeds and directions',
         showButtonText: 'Show button text',
         themeMode: 'Color theme',
-        rainChanceMinimum: 'Label rain chances minimum',
+        forecastDuration: 'Forecast duration',
+        rainChanceMinimum: 'Label precipitation chances minimum',
         hideLegend: 'Hide legend',
         autoRefreshTime: 'Auto Refresh time',
         autoRefreshUnits: 'Auto Refresh units'
@@ -292,17 +294,21 @@
             }
 
             const expectedSettings = Object.keys(this.settings.readFromControls()).sort();
-            const previousSettings = expectedSettings.filter(key => key !== 'themeMode');
-            const legacySettings = previousSettings.filter(key => key !== 'showButtonText');
+            const previousSettings = expectedSettings.filter(key => key !== 'forecastDuration');
+            const preThemeSettings = previousSettings.filter(key => key !== 'themeMode');
+            const legacySettings = preThemeSettings.filter(key => key !== 'showButtonText');
             let settings = null;
             if (parsed.settings === null && parsed.version === 2) {
                 settings = null;
             } else {
                 const validCurrentSettings = this.hasExactKeys(parsed.settings, expectedSettings);
                 const validPreviousSettings = this.hasExactKeys(parsed.settings, previousSettings);
+                const validPreThemeSettings =
+                    this.hasExactKeys(parsed.settings, preThemeSettings);
                 const validLegacySettings = parsed.version === 1
                     && this.hasExactKeys(parsed.settings, legacySettings);
-                if (!validCurrentSettings && !validPreviousSettings && !validLegacySettings) {
+                if (!validCurrentSettings && !validPreviousSettings
+                    && !validPreThemeSettings && !validLegacySettings) {
                     throw new Error('The transfer settings do not match the supported settings format.');
                 }
                 settings = this.settings.validate(parsed.settings);
@@ -521,6 +527,7 @@
                     dark: 'Dark Mode'
                 }[value] || String(value);
             }
+            if (key === 'forecastDuration') return `${value} days`;
             if (key === 'rainChanceMinimum') return `${value}%`;
             if (key === 'autoRefreshUnits') {
                 return value === 'hours' ? 'Hours' : 'Minutes';
@@ -668,7 +675,9 @@
             }
 
             this.settings.apply(nextSettings);
-            if ([...settingKeys].some(key =>
+            if (settingKeys.has('forecastDuration')) {
+                this.settings.forecast.update();
+            } else if ([...settingKeys].some(key =>
                 key !== 'autoRefreshTime' && key !== 'autoRefreshUnits'
             )) {
                 this.settings.forecast.rerenderForSettings();

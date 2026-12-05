@@ -44,8 +44,11 @@
             --chart-temperature: #ea580c;
             --chart-wind: #0369a1;
             --chart-precipitation: #7dd3fc;
+            --chart-liquid: #0369a1;
+            --chart-frozen: #475569;
             --chart-temperature-label: #9a3412;
             --chart-wind-label: #075985;
+            --chart-current: #7c3aed;
             --chart-label-outline: #f8fafc;
             --chart-shade: #64748b;
             --credit-link: #0369a1;
@@ -100,8 +103,11 @@
             --chart-temperature: #fb923c;
             --chart-wind: #38bdf8;
             --chart-precipitation: #38bdf8;
+            --chart-liquid: #38bdf8;
+            --chart-frozen: #e0f2fe;
             --chart-temperature-label: #fdba74;
             --chart-wind-label: #7dd3fc;
+            --chart-current: #c4b5fd;
             --chart-label-outline: #0b1220;
             --chart-shade: #94a3b8;
             --credit-link: #7dd3fc;
@@ -417,8 +423,45 @@
             stroke: var(--chart-wind);
         }
 
+        .chart .current-time-line {
+            stroke: var(--chart-current);
+            stroke-dasharray: 5 4;
+            stroke-width: 2;
+        }
+
+        .chart .current-temperature-point {
+            fill: var(--chart-current);
+            stroke: var(--chart-label-outline);
+            stroke-width: 2;
+        }
+
+        .chart .current-time-label,
+        .chart .current-temperature-label {
+            fill: var(--chart-current);
+            stroke: var(--chart-label-outline);
+            stroke-width: 3px;
+            paint-order: stroke;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
         .chart .precipitation-bar {
             fill: var(--chart-precipitation);
+        }
+
+        .chart .precipitation-icon-liquid {
+            fill: var(--chart-liquid);
+            stroke: var(--chart-label-outline);
+            stroke-width: 1.5;
+            stroke-linejoin: round;
+        }
+
+        .chart .precipitation-icon-frozen {
+            fill: none;
+            stroke: var(--chart-frozen);
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         .chart .chart-shade {
@@ -579,8 +622,21 @@
             opacity: 0.6;
         }
 
-        .location-manager h3 {
-            margin: 0 0 12px;
+        .location-form-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            max-width: 32rem;
+            margin-bottom: 12px;
+        }
+
+        .location-form-header h3 {
+            margin: 0;
+        }
+
+        .location-form-header > button {
+            margin-left: auto;
         }
 
         .location-manager-header {

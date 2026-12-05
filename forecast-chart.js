@@ -78,6 +78,56 @@
         }
 
         /**
+         * Creates a small precipitation symbol using a uniform 24-by-24 viewBox.
+         * @param {string} type Precipitation type.
+         * @param {number} x Horizontal position.
+         * @param {number} y Vertical position.
+         * @returns {SVGElement} Inline precipitation icon.
+         */
+        function precipitationIcon(type, x, y) {
+            const icon = svgElement('svg', {
+                class: 'precipitation-type-icon',
+                x,
+                y,
+                width: 18,
+                height: 20,
+                viewBox: '0 0 24 24',
+                'aria-hidden': 'true',
+                focusable: 'false'
+            });
+            const appendDroplet = transform => {
+                const group = svgElement('g', transform ? { transform } : {});
+                group.appendChild(svgElement('path', {
+                    class: 'precipitation-icon-liquid',
+                    d: 'M12 2.5C10 6 5.8 10.1 5.8 14.5a6.2 6.2 0 1 0 12.4 0C18.2 10.1 14 6 12 2.5Z'
+                }));
+                icon.appendChild(group);
+            };
+            const appendSnowflake = transform => {
+                const group = svgElement('g', transform ? { transform } : {});
+                group.appendChild(svgElement('path', {
+                    class: 'precipitation-icon-frozen',
+                    d: 'M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M8.8 5.3 12 8.5l3.2-3.2M8.8 18.7 12 15.5l3.2 3.2'
+                }));
+                icon.appendChild(group);
+            };
+
+            if (type === 'rain') {
+                appendDroplet('');
+            } else if (type === 'snow') {
+                appendSnowflake('');
+            } else if (type === 'mix-snow') {
+                appendSnowflake('translate(4 0) scale(.65)');
+                appendDroplet('translate(7 13) scale(.42)');
+            } else if (type === 'mix-rain') {
+                appendDroplet('translate(3 0) scale(.62)');
+                appendSnowflake('translate(7 13.5) scale(.42)');
+            }
+
+            return icon;
+        }
+
+        /**
          * Filters a numeric series to finite values.
          * @param {number[]} values Values that may include non-finite numbers.
          * @returns {number[]} Finite values.
@@ -113,10 +163,11 @@
          * Draws one day's weather series, axes, labels, and markers.
          * @param {object} day Normalized day forecast.
          * @param {SVGElement} chart Target SVG element.
-         * @param {object} sharedScales Optional weekly axis bounds.
+         * @param {object} sharedScales Optional shared axis bounds.
+         * @param {object|null} currentWeather Current local time and temperature.
          * @returns {void}
          */
-        function makeChart(day, chart, sharedScales) {
+        function makeChart(day, chart, sharedScales, currentWeather) {
             const width = 1000;
             const height = 300;
             const left = 74;
@@ -130,7 +181,7 @@
             const labelAllTemperatures = document.getElementById('label-all-temperatures').checked;
             const labelWindSpeedsDirections =
                 document.getElementById('label-wind-speeds-directions').checked;
-            const minimumRainChance = Number(
+            const minimumPrecipitationChance = Number(
                 document.getElementById('rain-chance-minimum').value
             );
             const getMinuteOfDay = dateTime => {
@@ -162,8 +213,21 @@
             const visibleStartMinute = showDaylightRange ? daytimeStart : 0;
             const visibleEndMinute = showDaylightRange ? daytimeEnd : 1440;
             const count = hours.length;
+            const isCurrentDay = typeof currentWeather?.time === 'string'
+                && currentWeather.time.slice(0, 10) === day.date;
+            const currentMinute = isCurrentDay
+                ? getMinuteOfDay(currentWeather.time)
+                : NaN;
+            const showCurrentMarker = isCurrentDay
+                && Number.isFinite(currentMinute)
+                && Number.isFinite(currentWeather.temperature)
+                && currentMinute >= visibleStartMinute
+                && currentMinute <= visibleEndMinute;
 
-            const temperatures = finiteValues(hours.map(hour => hour.temperature));
+            const temperatures = finiteValues([
+                ...hours.map(hour => hour.temperature),
+                ...(showCurrentMarker ? [currentWeather.temperature] : [])
+            ]);
             const winds = finiteValues(hours.map(hour => hour.wind));
 
             let temperatureMin = temperatures.length
@@ -212,17 +276,28 @@
 
             const chartDescription = [
                 'Orange line: temperature in Fahrenheit, left axis. Blue line: wind speed in miles per hour, right axis. Blue bars: precipitation probability.',
-                sharedScales.temperature && 'All charts use the same weekly temperature scale.',
-                sharedScales.wind && 'All charts use the same weekly wind speed scale.',
+                sharedScales.temperature
+                    && 'All charts use the same temperature scale for the selected forecast duration.',
+                sharedScales.wind
+                    && 'All charts use the same wind speed scale for the selected forecast duration.',
                 showHourLines && 'Light grey vertical lines mark each visible hour.',
                 hasFreezeLine && 'A dashed blue horizontal line marks 32 degrees Fahrenheit.',
+                showCurrentMarker
+                    && `A vertical marker shows the current temperature of ${Math.round(currentWeather.temperature)} degrees at ${formatClock(currentWeather.time)}.`,
+                minimumPrecipitationChance > 0
+                    && hours.some(hour =>
+                        Number.isFinite(hour.precipitation)
+                        && hour.precipitation >= minimumPrecipitationChance
+                        && hour.precipitationType
+                    )
+                    && 'Symbols appear above labeled precipitation chances. Mixed symbols place the predominant phase above the secondary phase.',
                 labelAllTemperatures
                     ? 'Temperature values are labeled for each hour.'
                     : 'Labels mark daytime high and low temperatures and the nighttime low when nighttime hours are visible.',
                 labelWindSpeedsDirections
                     && 'Wind speeds and direction arrows are labeled for each hour; a downward arrow indicates wind from the north.',
-                minimumRainChance > 0
-                    && `Precipitation chances of ${minimumRainChance} percent or higher are labeled near the bottom.`
+                minimumPrecipitationChance > 0
+                    && `Precipitation chances of ${minimumPrecipitationChance} percent or higher are labeled near the bottom.`
             ].filter(Boolean).join(' ');
 
             chart.append(
@@ -272,6 +347,9 @@
             // Draw precipitation first so the temperature and wind lines remain visible above it.
             const barWidth = Math.max(1, plotWidth / count * 0.58);
             const precipitationLabels = [];
+            const precipitationIcons = [];
+            const iconWidth = 18;
+            const iconY = top + plotHeight - 37;
             hours.forEach((hour, index) => {
                 if (!Number.isFinite(hour.precipitation)) return;
                 const chance = Math.max(0, Math.min(100, hour.precipitation));
@@ -283,16 +361,27 @@
                     y: top + plotHeight - barHeight,
                     width: barWidth,
                     height: barHeight,
-                    opacity: '0.55'
+                    opacity: '0.55',
+                    'data-precipitation-type': hour.precipitationType || '',
+                    'data-liquid-pct': Number.isFinite(hour.liquidPct) ? hour.liquidPct : '',
+                    'data-frozen-pct': Number.isFinite(hour.frozenPct) ? hour.frozenPct : ''
                 }));
 
-                if (minimumRainChance > 0 && chance >= minimumRainChance) {
+                if (minimumPrecipitationChance > 0
+                    && chance >= minimumPrecipitationChance) {
                     precipitationLabels.push(svgElement('text', {
                         class: 'precipitation-label',
                         x: xFor(index),
                         y: top + plotHeight - 5,
                         'text-anchor': 'middle'
                     }, `${Math.round(chance)}%`));
+                    if (hour.precipitationType) {
+                        precipitationIcons.push(precipitationIcon(
+                            hour.precipitationType,
+                            xFor(index) - iconWidth / 2,
+                            iconY
+                        ));
+                    }
                 }
             });
 
@@ -551,7 +640,46 @@
                 });
             }
 
+            precipitationIcons.forEach(icon => chart.appendChild(icon));
             precipitationLabels.forEach(label => chart.appendChild(label));
+
+            if (showCurrentMarker) {
+                const x = xAtMinute(currentMinute);
+                const y = yForTemperature(currentWeather.temperature);
+                const textAnchor = x > width - right - 120 ? 'end' : 'start';
+                const labelX = x + (textAnchor === 'start' ? 8 : -8);
+                const temperatureLabelY = Math.max(
+                    top + 32,
+                    Math.min(top + plotHeight - 4, y - 8)
+                );
+                chart.append(
+                    svgElement('line', {
+                        class: 'current-time-line',
+                        x1: x,
+                        y1: top,
+                        x2: x,
+                        y2: top + plotHeight
+                    }),
+                    svgElement('circle', {
+                        class: 'current-temperature-point',
+                        cx: x,
+                        cy: y,
+                        r: 5
+                    }),
+                    svgElement('text', {
+                        class: 'current-time-label',
+                        x: labelX,
+                        y: top + 14,
+                        'text-anchor': textAnchor
+                    }, `Now ${formatClock(currentWeather.time)}`),
+                    svgElement('text', {
+                        class: 'current-temperature-label',
+                        x: labelX,
+                        y: temperatureLabelY,
+                        'text-anchor': textAnchor
+                    }, `${Math.round(currentWeather.temperature)}°`)
+                );
+            }
 
             return chart;
         }
@@ -559,18 +687,28 @@
         /**
          * Rebuilds the forecast cards from normalized daily forecast data.
          * @param {object[]} days Normalized forecast days.
+         * @param {object|null} currentWeather Current local time and temperature.
          * @returns {void}
          */
-        function renderForecast(days) {
+        function renderForecast(days, currentWeather) {
             const cards = document.createDocumentFragment();
             const cardTemplate = document.getElementById('forecast-card-template');
             const sharedScales = { temperature: null, wind: null };
+            const currentDate = typeof currentWeather?.time === 'string'
+                ? currentWeather.time.slice(0, 10)
+                : null;
+            const currentTemperature = currentDate
+                && days.some(day => day.date === currentDate)
+                && Number.isFinite(currentWeather.temperature)
+                ? [currentWeather.temperature]
+                : [];
             const scaleTemperature = document.getElementById('scale-charts-temperature').checked;
             const scaleWind = document.getElementById('scale-charts-windspeed').checked;
 
             if (scaleTemperature) {
                 const temperatures = finiteValues(
                     days.flatMap(day => day.hours.map(hour => hour.temperature))
+                        .concat(currentTemperature)
                 );
                 if (temperatures.length) {
                     let minimum = Math.floor(Math.min(...temperatures) / 5) * 5;
@@ -607,7 +745,12 @@
                     'hidden',
                     document.getElementById('hide-legend').checked
                 );
-                makeChart(day, card.querySelector('[data-weather-chart]'), sharedScales);
+                makeChart(
+                    day,
+                    card.querySelector('[data-weather-chart]'),
+                    sharedScales,
+                    currentWeather
+                );
                 cards.appendChild(card);
             });
 

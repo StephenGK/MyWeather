@@ -1,8 +1,8 @@
 # MyWeather
 
-MyWeather is a browser-based weather dashboard that displays a seven-day hourly forecast for the user's current location or a saved location.
+MyWeather is a browser-based weather dashboard that displays a configurable 3-, 7-, 14-, or 16-day hourly forecast for the user's current location or a saved location.
 
-The app separates its markup, styles, and behavior across [index.html](/c:/Users/steph/gitrepos/MyWeather/index.html), [index.css](/c:/Users/steph/gitrepos/MyWeather/index.css), and [index.js](/c:/Users/steph/gitrepos/MyWeather/index.js), with no build system or framework required.
+The app separates its markup, styles, and behavior across `$HOME/gitrepos/MyWeather/index.html`, `$HOME/gitrepos/MyWeather/index.css`, and `$HOME/gitrepos/MyWeather/index.js`, with no build system or framework required.
 
 ## Features
 
@@ -17,13 +17,15 @@ The app separates its markup, styles, and behavior across [index.html](/c:/Users
 - Updates share links dynamically as included chart settings and saved locations change
 - Reviews incoming transfer links before applying selected changes
 - Provides an interactive Leaflet/OpenStreetMap location picker
-- Displays seven daily cards with hourly weather data
+- Displays hourly forecast cards for the selected duration
 - Charts:
   - Temperature in degrees Fahrenheit
   - Wind speed in miles per hour
   - Precipitation probability
 - Marks sunrise, sunset, twilight periods, and daily high/low temperatures
-- Supports retrying and manually refreshing forecast data
+- Marks the current time and temperature on the current day's chart
+- Retries failed automatic forecast refreshes with exponential backoff capped at the configured interval
+- Supports manually refreshing forecast data
 - Adapts to desktop and mobile layouts
 - Includes keyboard-visible focus styles and accessible status regions
 
