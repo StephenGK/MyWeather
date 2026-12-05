@@ -9,31 +9,53 @@
     images, trademarks, or other materials, which remain subject to their own terms.
 -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-color-scheme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <meta name="theme-color" content="#38BDF8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>My Weather Dashboard</title>
     <link
     rel="stylesheet"
     href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
     crossorigin="anonymous">
-        <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/fontawesome.min.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/regular.min.css">
+    <link rel="stylesheet" href="vendor/fontawesome/css/solid.min.css">
+    <link rel="stylesheet" href="index.css">
 </head>
 <body>
     <main class="max-w">
         <header>
             <div class="header-title-row">
                 <h1>My Weather Dashboard</h1>
-                <button
-                    id="settings-toggle"
-                    class="settings-toggle"
-                    type="button"
-                    aria-label="Settings"
-                    title="Settings"
-                    aria-expanded="false"
-                    aria-controls="settings-panel">⚙</button>
+                <div id="panel-toolbar" class="button-bar panel-toolbar" role="group"
+                    aria-label="Dashboard panels">
+                    <button id="settings-toggle" class="icon-button" type="button"
+                        aria-label="Settings" title="Settings" aria-expanded="false"
+                        aria-pressed="false" aria-controls="settings-panel">
+                        <i class="fa-solid fa-gear button-icon" aria-hidden="true"></i>
+                        <span class="button-label" aria-hidden="true">Settings</span>
+                    </button>
+                    <button id="locations-panel-toggle" class="icon-button" type="button"
+                        aria-label="Manage locations" title="Manage locations" aria-expanded="false"
+                        aria-pressed="false" aria-controls="location-manager">
+                        <i class="fa-solid fa-map-location-dot button-icon" aria-hidden="true"></i>
+                        <span class="button-label" aria-hidden="true">Locations</span>
+                    </button>
+                    <button id="share-panel-toggle" class="icon-button" type="button"
+                        aria-label="Share settings and locations" title="Share settings and locations"
+                        aria-expanded="false" aria-pressed="false" aria-controls="transfer-panel">
+                        <i class="fa-solid fa-share-nodes button-icon" aria-hidden="true"></i>
+                        <span class="button-label" aria-hidden="true">Share</span>
+                    </button>
+                </div>
             </div>
             <p class="subtitle">
                 <button
@@ -51,60 +73,14 @@
         <section id="settings-panel" class="settings-panel hidden" aria-labelledby="settings-heading">
             <div class="settings-header">
                 <h2 id="settings-heading">Settings</h2>
-                <div class="settings-header-actions">
-                    <button id="manage-locations-settings" type="button">Manage locations</button>
-                    <button id="settings-close" type="button">Done</button>
-                </div>
+                <button id="settings-close" class="icon-button" type="button"
+                    aria-label="Done with settings" title="Done with settings">
+                    <i class="fa-solid fa-check button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">Done</span>
+                </button>
             </div>
             <p id="settings-error" class="settings-error hidden" role="alert"></p>
-
             <div id="settings-groups" class="settings-groups">
-                <fieldset class="settings-group">
-                    <legend>Chart display</legend>
-                    <div class="setting-list">
-                        <label class="setting-toggle">
-                            <span class="setting-copy">
-                                <span class="setting-label">Show daylight only</span>
-                                <span class="setting-description">When enabled, shows twilight and daylight hours only in each chart.</span>
-                            </span>
-                            <input id="show-daylight-only" name="showDaylightOnly" class="settings-switch" type="checkbox">
-                        </label>
-                        <label class="setting-toggle">
-                            <span class="setting-copy">
-                                <span class="setting-label">Show freeze line</span>
-                                <span class="setting-description">When enabled, shows a horizontal blue line at 32 degrees on any chart that has 32 degrees within the temperature range.</span>
-                            </span>
-                            <input id="show-freeze-line" name="showFreezeLine" class="settings-switch" type="checkbox" checked>
-                        </label>
-                        <label class="setting-toggle">
-                            <span class="setting-copy">
-                                <span class="setting-label">Show hour lines</span>
-                                <span class="setting-description">When enabled, shows light grey vertical lines for each visible hour.</span>
-                            </span>
-                            <input id="show-hour-lines" name="showHourLines" class="settings-switch" type="checkbox" checked>
-                        </label>
-                    </div>
-                </fieldset>
-
-                <fieldset class="settings-group">
-                    <legend>Chart scales</legend>
-                    <div class="setting-list">
-                        <label class="setting-toggle">
-                            <span class="setting-copy">
-                                <span class="setting-label">Scale charts to same temperature</span>
-                                <span class="setting-description">When enabled, determines the weekly minimum and maximum temperatures to the nearest 5-degree point and displays all charts with the same scale.</span>
-                            </span>
-                            <input id="scale-charts-temperature" name="scaleChartsTemperature" class="settings-switch" type="checkbox">
-                        </label>
-                        <label class="setting-toggle">
-                            <span class="setting-copy">
-                                <span class="setting-label">Scale charts to same windspeed</span>
-                                <span class="setting-description">When enabled, determines the weekly minimum and maximum wind speeds and displays all charts with the same scale.</span>
-                            </span>
-                            <input id="scale-charts-windspeed" name="scaleChartsWindspeed" class="settings-switch" type="checkbox">
-                        </label>
-                    </div>
-                </fieldset>
 
                 <fieldset class="settings-group">
                     <legend>Chart labels and legend</legend>
@@ -144,6 +120,33 @@
                 </fieldset>
 
                 <fieldset class="settings-group">
+                    <legend>Chart display</legend>
+                    <div class="setting-list">
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Show daylight only</span>
+                                <span class="setting-description">When enabled, shows twilight and daylight hours only in each chart.</span>
+                            </span>
+                            <input id="show-daylight-only" name="showDaylightOnly" class="settings-switch" type="checkbox">
+                        </label>
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Show freeze line</span>
+                                <span class="setting-description">When enabled, shows a horizontal blue line at 32 degrees on any chart that has 32 degrees within the temperature range.</span>
+                            </span>
+                            <input id="show-freeze-line" name="showFreezeLine" class="settings-switch" type="checkbox" checked>
+                        </label>
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Show hour lines</span>
+                                <span class="setting-description">When enabled, shows light grey vertical lines for each visible hour.</span>
+                            </span>
+                            <input id="show-hour-lines" name="showHourLines" class="settings-switch" type="checkbox" checked>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="settings-group">
                     <legend>Automatic refresh</legend>
                     <p class="setting-description">When set to a value greater than zero, automatically reloads after the selected interval has passed.</p>
                     <div class="setting-refresh">
@@ -161,32 +164,105 @@
                     </div>
                 </fieldset>
 
-                <fieldset class="settings-group settings-transfer-group">
-                    <legend>Transfer settings and locations</legend>
-                    <p class="setting-description">
-                        Create a link containing your chart settings and saved locations.
-                        Anyone with the link can see the included location names and coordinates.
-                    </p>
-                    <button id="create-transfer-link" type="button">Create transfer link</button>
-                    <div id="transfer-export" class="transfer-export hidden">
-                        <p id="transfer-url-usage" class="setting-description" aria-live="polite"></p>
-                        <div id="transfer-location-picker" class="hidden">
-                            <p class="setting-description">
-                                The link is over the size limit. Choose which saved locations to include.
-                            </p>
-                            <div id="transfer-location-options" class="transfer-options"></div>
+                <fieldset class="settings-group">
+                    <legend>Chart scales</legend>
+                    <div class="setting-list">
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Scale charts to same temperature</span>
+                                <span class="setting-description">When enabled, determines the weekly minimum and maximum temperatures to the nearest 5-degree point and displays all charts with the same scale.</span>
+                            </span>
+                            <input id="scale-charts-temperature" name="scaleChartsTemperature" class="settings-switch" type="checkbox">
+                        </label>
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Scale charts to same windspeed</span>
+                                <span class="setting-description">When enabled, determines the weekly minimum and maximum wind speeds and displays all charts with the same scale.</span>
+                            </span>
+                            <input id="scale-charts-windspeed" name="scaleChartsWindspeed" class="settings-switch" type="checkbox">
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="settings-group">
+                    <legend>Interface</legend>
+                    <div class="setting-list">
+                        <label class="setting-toggle">
+                            <span class="setting-copy">
+                                <span class="setting-label">Show button text</span>
+                                <span class="setting-description">
+                                    When off, buttons with icons show icons only; their accessible names remain available.
+                                </span>
+                            </span>
+                            <input id="show-button-text" name="showButtonText"
+                                class="settings-switch" type="checkbox" checked>
+                        </label>
+                        <div class="setting-number">
+                            <div class="setting-copy">
+                                <label class="setting-label" for="theme-mode">Color theme</label>
+                                <span class="setting-description">
+                                    Use a light or dark palette, or follow your device setting.
+                                </span>
+                            </div>
+                            <div class="setting-number-control">
+                                <select id="theme-mode" name="themeMode">
+                                    <option value="light">Light Mode</option>
+                                    <option value="system" selected>System</option>
+                                    <option value="dark">Dark Mode</option>
+                                </select>
+                            </div>
                         </div>
-                        <p id="transfer-export-error" class="settings-error hidden" role="alert"></p>
-                        <label class="transfer-link-label" for="transfer-link">Transfer link</label>
-                        <input id="transfer-link" class="transfer-link-input" type="url" readonly>
-                        <button id="copy-transfer-link" type="button" disabled>Copy link</button>
                     </div>
                 </fieldset>
             </div>
+        </section>
 
-            <section id="settings-import-panel" class="settings-import-panel hidden"
+        <section id="transfer-panel" class="transfer-panel hidden"
+            aria-labelledby="transfer-heading">
+            <div class="settings-header">
+                <h2 id="transfer-heading" tabindex="-1">Share settings and locations</h2>
+                <button id="transfer-close" class="icon-button" type="button"
+                    aria-label="Done sharing" title="Done sharing">
+                    <i class="fa-solid fa-check button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">Done</span>
+                </button>
+            </div>
+            <p class="setting-description">
+                Choose what to include. The link updates automatically as you change these choices.
+                Anyone with the link can see included settings and location names and coordinates.
+            </p>
+            <div id="share-options-panel" class="share-options-panel">
+                <label class="setting-toggle">
+                    <span class="setting-copy">
+                        <span class="setting-label">Include chart settings</span>
+                        <span class="setting-description">When unchecked, only selected locations are shared.</span>
+                    </span>
+                    <input id="include-settings-transfer" class="settings-switch" type="checkbox" checked>
+                </label>
+                <fieldset class="settings-group">
+                    <legend>Locations to include</legend>
+                    <button id="toggle-all-locations" class="icon-button share-location-actions" type="button"
+                        aria-label="Deselect all locations" title="Deselect all locations">
+                        <i class="fa-solid fa-xmark button-icon" aria-hidden="true"></i>
+                        <span class="button-label" aria-hidden="true">Deselect all</span>
+                    </button>
+                    <div id="transfer-location-options" class="transfer-options"></div>
+                </fieldset>
+                <div id="transfer-export" class="transfer-export">
+                    <p id="transfer-url-usage" class="setting-description" aria-live="polite"></p>
+                    <p id="transfer-export-error" class="settings-error hidden" role="alert"></p>
+                    <label class="transfer-link-label" for="transfer-link">Transfer link</label>
+                    <input id="transfer-link" class="transfer-link-input" type="url" readonly>
+                    <button id="copy-transfer-link" class="icon-button" type="button"
+                        aria-label="Copy link" title="Copy link" disabled>
+                        <i class="fa-solid fa-copy button-icon" aria-hidden="true"></i>
+                        <span class="button-label" aria-hidden="true">Copy link</span>
+                    </button>
+                </div>
+            </div>
+            <section id="settings-import-panel" class="transfer-import-panel hidden"
                 aria-labelledby="settings-import-heading">
-                <h3 id="settings-import-heading" tabindex="-1">Import settings and locations</h3>
+                <h3 id="settings-import-heading" tabindex="-1">Review shared settings and locations</h3>
                 <p id="settings-import-summary" class="setting-description" role="status"></p>
                 <p id="settings-import-error" class="settings-error hidden" role="alert"></p>
                 <div id="settings-import-choices">
@@ -201,17 +277,29 @@
                     <p class="setting-description">
                         Your currently selected location will remain selected.
                     </p>
-                    <button id="apply-settings-import" type="button">Apply selected changes</button>
+                    <button id="apply-settings-import" class="icon-button" type="button"
+                        aria-label="Apply selected changes" title="Apply selected changes">
+                        <i class="fa-solid fa-check button-icon" aria-hidden="true"></i>
+                        <span class="button-label" aria-hidden="true">Apply selected changes</span>
+                    </button>
                 </div>
                 <p id="settings-import-result" class="transfer-result hidden" role="status"></p>
-                <button id="cancel-settings-import" type="button">Return to settings</button>
+                <button id="cancel-settings-import" class="icon-button" type="button"
+                    aria-label="Back to share options" title="Back to share options">
+                    <i class="fa-solid fa-arrow-left button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">Back to share options</span>
+                </button>
             </section>
         </section>
 
         <section id="location-manager" class="location-manager hidden" aria-labelledby="locations-heading">
             <div class="location-manager-header">
                 <h2 id="locations-heading" tabindex="-1">Manage locations</h2>
-                <button id="location-done" type="button">Done</button>
+                <button id="location-done" class="icon-button" type="button"
+                    aria-label="Done managing locations" title="Done managing locations">
+                    <i class="fa-solid fa-check button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">Done</span>
+                </button>
             </div>
             <p id="location-error" class="location-message hidden" role="alert"></p>
             <p id="location-empty" class="hidden">No locations saved. Add one below.</p>
@@ -219,10 +307,14 @@
 
             <button
                 id="map-toggle"
+                class="icon-button"
                 type="button"
+                aria-label="Show map view"
+                title="Show map view"
                 aria-expanded="false"
                 aria-controls="map-panel">
-                Show map view
+                <i class="fa-solid fa-map-location-dot button-icon" aria-hidden="true"></i>
+                <span class="button-label" aria-hidden="true">Show map view</span>
             </button>
 
             <h3 id="location-form-heading">Add a location</h3>
@@ -230,10 +322,17 @@
                 <input id="location-edit-id" type="hidden">
 
                 <div class="location-name-field">
-                    <label for="location-name">Name</label>
+                    <div class="location-name-label-row">
+                        <label for="location-name">Name</label>
+                        <span id="location-lookup-error" class="location-lookup-message hidden" role="alert"></span>
+                    </div>
                     <span class="location-name-control">
                         <input id="location-name" type="text" maxlength="80" required>
-                        <button id="location-lookup" type="button">Lookup</button>
+                        <button id="location-lookup" class="icon-button" type="button"
+                            aria-label="Look up location" title="Look up location">
+                            <i class="fa-solid fa-magnifying-glass button-icon" aria-hidden="true"></i>
+                            <span class="button-label" aria-hidden="true">Lookup</span>
+                        </button>
                     </span>
                 </div>
                 <label>
@@ -245,9 +344,17 @@
                     <input id="location-longitude" type="number" min="-180" max="180" step="0.000001" required>
                 </label>
 
-                <div class="location-form-actions">
-                    <button id="location-save" type="submit">Add location</button>
-                    <button id="location-cancel" type="button">Clear form</button>
+                <div class="button-bar location-form-actions">
+                    <button id="location-save" class="icon-button" type="submit"
+                        aria-label="Add location" title="Add location">
+                        <i class="fa-solid fa-plus button-icon" aria-hidden="true"></i>
+                        <span class="button-label" aria-hidden="true">Add location</span>
+                    </button>
+                    <button id="location-cancel" class="icon-button" type="button"
+                        aria-label="Clear form" title="Clear form">
+                        <i class="fa-solid fa-xmark button-icon" aria-hidden="true"></i>
+                        <span class="button-label" aria-hidden="true">Clear form</span>
+                    </button>
                 </div>
             </form>
         </section>
@@ -266,7 +373,11 @@
             <div id="loading" role="status">Fetching the latest forecast...</div>
             <div id="error" class="hidden" role="alert">
                 <span id="error-message"></span>
-                <button id="refresh-button" type="button">Retry</button>
+                <button id="refresh-button" class="icon-button" type="button"
+                    aria-label="Retry forecast" title="Retry forecast">
+                    <i class="fa-solid fa-arrow-rotate-right button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">Retry</span>
+                </button>
             </div>
             <section id="forecast" class="forecast" aria-label="Seven-day weather forecast"></section>
 
@@ -276,8 +387,10 @@
                     <h2 id="retrieval-heading" class="credit-heading">Data retrieval</h2>
                     <p>
                         Data retrieved at <time id="retrieved-at"></time> Eastern Time.
-                        <button id="refresh-data-button" type="button"
-                            aria-label="Refresh weather data" title="Refresh weather data">🔄</button>
+                        <button id="refresh-data-button" class="icon-button" type="button"
+                            aria-label="Refresh weather data" title="Refresh weather data">
+                            <i class="fa-solid fa-arrow-rotate-right button-icon" aria-hidden="true"></i>
+                        </button>
                     </p>
                 </section>
                 <section class="credit-section" aria-labelledby="sources-heading">
@@ -326,9 +439,9 @@
             <div class="day-heading">
                 <h2 class="day-title" data-day-title></h2>
                 <div class="sun-times" aria-label="Sunrise and sunset">
-                    <span class="sun-time"><span aria-hidden="true">🌅</span>
+                    <span class="sun-time"><i class="fa-solid fa-sun" aria-hidden="true"></i>
                         Sunrise: <time data-sunrise></time></span>
-                    <span class="sun-time"><span aria-hidden="true">🌇</span>
+                    <span class="sun-time"><i class="fa-solid fa-moon" aria-hidden="true"></i>
                         Sunset: <time data-sunset></time></span>
                 </div>
             </div>
@@ -346,16 +459,44 @@
     <template id="current-location-template">
         <li class="location-row">
             <button type="button" class="location-select" data-location-select></button>
-            <button type="button" data-location-copy>Copy coordinates</button>
+            <div class="button-bar button-bar--compact">
+                <button type="button" class="icon-button" data-location-map
+                    aria-label="View Current Location on map" title="View Current Location on map">
+                    <i class="fa-solid fa-eye button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">View on Map</span>
+                </button>
+                <button type="button" class="icon-button" data-location-copy
+                    aria-label="Copy current-location coordinates" title="Copy current-location coordinates">
+                    <i class="fa-solid fa-copy button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">Copy coordinates</span>
+                </button>
+            </div>
         </li>
     </template>
     <template id="saved-location-template">
         <li class="location-row">
             <span class="location-drag-handle" data-location-drag-handle
-                title="Drag to reorder" aria-hidden="true">⋮⋮</span>
+                title="Drag to reorder" aria-hidden="true">
+                <i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
+            </span>
             <button type="button" class="location-select" data-location-select></button>
-            <button type="button" data-location-edit>Edit</button>
-            <button type="button" data-location-delete>Delete</button>
+            <div class="button-bar button-bar--compact">
+                <button type="button" class="icon-button" data-location-map
+                    aria-label="View location on map" title="View location on map">
+                    <i class="fa-solid fa-eye button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">View on Map</span>
+                </button>
+                <button type="button" class="icon-button" data-location-edit
+                    aria-label="Edit location" title="Edit location">
+                    <i class="fa-solid fa-pen-to-square button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">Edit</span>
+                </button>
+                <button type="button" class="icon-button" data-location-delete
+                    aria-label="Delete location" title="Delete location">
+                    <i class="fa-solid fa-trash button-icon" aria-hidden="true"></i>
+                    <span class="button-label" aria-hidden="true">Delete</span>
+                </button>
+            </div>
         </li>
     </template>
     <script

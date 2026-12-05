@@ -238,12 +238,21 @@
 
             /** Clears the location-management error message. */
             function clearError() {
+                clearLookupError();
+                const element = document.getElementById('location-error');
+                element.textContent = '';
+                element.classList.add('hidden');
+            }
+
+            /** Clears the temporary lookup error shown beside the Name label. */
+            function clearLookupError() {
                 if (lookupErrorTimeout !== null) {
                     clearTimeout(lookupErrorTimeout);
                     lookupErrorTimeout = null;
                 }
-                const element = document.getElementById('location-error');
+                const element = document.getElementById('location-lookup-error');
                 element.textContent = '';
+                element.removeAttribute('title');
                 element.classList.add('hidden');
             }
 
@@ -253,11 +262,14 @@
              */
             function showLookupError(error) {
                 clearError();
-                showError(error);
-                const element = document.getElementById('location-error');
-                const message = element.textContent;
+                const element = document.getElementById('location-lookup-error');
+                const message = error.message;
+                element.textContent = message;
+                element.title = message;
+                element.classList.remove('hidden');
+                console.error(error);
                 lookupErrorTimeout = setTimeout(() => {
-                    if (element.textContent === message) clearError();
+                    if (element.textContent === message) clearLookupError();
                 }, 12000);
             }
 
@@ -275,12 +287,20 @@
                 }
             }
 
+            /** Updates the location form submit label without removing its icon. */
+            function setLocationSaveLabel(text) {
+                const button = document.getElementById('location-save');
+                button.querySelector('.button-label').textContent = text;
+                button.setAttribute('aria-label', text);
+                button.title = text;
+            }
+
             /** Clears the location form and restores its add-mode labels. */
             function resetLocationForm() {
                 document.getElementById('location-form').reset();
                 document.getElementById('location-edit-id').value = '';
                 document.getElementById('location-form-heading').textContent = 'Add a location';
-                document.getElementById('location-save').textContent = 'Add location';
+                setLocationSaveLabel('Add location');
             }
 
             /** Copies current coordinates into the form and focuses its name field. */
@@ -344,6 +364,12 @@
                 copyCoordinates.disabled = !hasCoordinates(currentLocation);
                 copyCoordinates.addEventListener('click', copyCurrentLocationToForm);
 
+                const viewCurrentOnMap = currentRow.querySelector('[data-location-map]');
+                viewCurrentOnMap.disabled = !hasCoordinates(currentLocation);
+                viewCurrentOnMap.addEventListener('click', () => {
+                    map.setVisible(true, currentLocation);
+                });
+
                 list.appendChild(currentRow);
 
                 locations.forEach(location => {
@@ -370,8 +396,16 @@
                         }
                     });
 
+                    const viewOnMap = row.querySelector('[data-location-map]');
+                    viewOnMap.setAttribute('aria-label', `View ${location.name} on map`);
+                    viewOnMap.title = `View ${location.name} on map`;
+                    viewOnMap.addEventListener('click', () => {
+                        map.setVisible(true, location);
+                    });
+
                     const edit = row.querySelector('[data-location-edit]');
                     edit.setAttribute('aria-label', `Edit ${location.name}`);
+                    edit.title = `Edit ${location.name}`;
                     edit.addEventListener('click', () => {
                         document.getElementById('location-edit-id').value = location.id;
                         document.getElementById('location-name').value = location.name;
@@ -380,13 +414,14 @@
                         document.getElementById('location-longitude').value =
                             formatCoordinate(location.longitude);
                         document.getElementById('location-form-heading').textContent = `Edit ${location.name}`;
-                        document.getElementById('location-save').textContent = 'Save changes';
+                        setLocationSaveLabel('Save changes');
                         map.setVisible(true, location);
                         document.getElementById('location-name').focus();
                     });
 
                     const remove = row.querySelector('[data-location-delete]');
                     remove.setAttribute('aria-label', `Delete ${location.name}`);
+                    remove.title = `Delete ${location.name}`;
                     remove.addEventListener('click', () => {
                         if (!window.confirm(`Delete "${location.name}"?`)) return;
 
@@ -688,7 +723,9 @@
                     }
 
                     button.disabled = true;
-                    button.textContent = 'Looking up...';
+                    button.querySelector('.button-label').textContent = 'Looking up...';
+                    button.setAttribute('aria-label', 'Looking up location');
+                    button.title = 'Looking up location';
                     try {
                         const location = await map.lookupLocation(query);
                         if (nameInput.value.trim() !== query) {
@@ -707,7 +744,9 @@
                         showLookupError(error instanceof Error ? error : new Error(String(error)));
                     } finally {
                         button.disabled = false;
-                        button.textContent = 'Lookup';
+                        button.querySelector('.button-label').textContent = 'Lookup';
+                        button.setAttribute('aria-label', 'Look up location');
+                        button.title = 'Look up location';
                     }
                 });
                 ['location-latitude', 'location-longitude'].forEach(id => {

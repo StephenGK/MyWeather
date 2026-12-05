@@ -278,11 +278,11 @@
                 const barHeight = chance / 100 * plotHeight;
 
                 chart.appendChild(svgElement('rect', {
+                    class: 'precipitation-bar',
                     x: xFor(index) - barWidth / 2,
                     y: top + plotHeight - barHeight,
                     width: barWidth,
                     height: barHeight,
-                    fill: '#7dd3fc',
                     opacity: '0.55'
                 }));
 
@@ -342,17 +342,17 @@
 
             chart.append(
                 svgElement('path', {
+                    class: 'temperature-line',
                     d: linePath(hours.map(hour => hour.temperature), xFor, yForTemperature),
                     fill: 'none',
-                    stroke: '#ea580c',
                     'stroke-width': '3',
                     'stroke-linecap': 'round',
                     'stroke-linejoin': 'round'
                 }),
                 svgElement('path', {
+                    class: 'wind-line',
                     d: linePath(hours.map(hour => hour.wind), xFor, yForWind),
                     fill: 'none',
-                    stroke: '#0369a1',
                     'stroke-width': '3',
                     'stroke-linecap': 'round',
                     'stroke-linejoin': 'round'
@@ -360,7 +360,6 @@
             );
 
             if (Number.isFinite(sunriseMinute) && Number.isFinite(sunsetMinute)) {
-                const shadeColor = '#64748b';
                 const shadeOpacity = '0.42';
                 const dawnStart = Math.max(0, sunriseMinute - twilightBufferMinutes);
                 const duskStart = Math.max(0, sunsetMinute - twilightBufferMinutes);
@@ -378,12 +377,12 @@
                 dawnGradient.append(
                     svgElement('stop', {
                         offset: '0%',
-                        'stop-color': shadeColor,
+                        class: 'chart-shade-stop',
                         'stop-opacity': shadeOpacity
                     }),
                     svgElement('stop', {
                         offset: '100%',
-                        'stop-color': shadeColor,
+                        class: 'chart-shade-stop',
                         'stop-opacity': '.01'
                     })
                 );
@@ -399,12 +398,12 @@
                 duskGradient.append(
                     svgElement('stop', {
                         offset: '0%',
-                        'stop-color': shadeColor,
+                        class: 'chart-shade-stop',
                         'stop-opacity': '.01'
                     }),
                     svgElement('stop', {
                         offset: '100%',
-                        'stop-color': shadeColor,
+                        class: 'chart-shade-stop',
                         'stop-opacity': shadeOpacity
                     })
                 );
@@ -415,11 +414,11 @@
 
                 if (dawnStart > visibleStartMinute) {
                     chart.appendChild(svgElement('rect', {
+                        class: 'chart-shade',
                         x: left,
                         y: top,
                         width: xAtMinute(dawnStart) - left,
                         height: plotHeight,
-                        fill: shadeColor,
                         opacity: shadeOpacity
                     }));
                 }
@@ -446,11 +445,11 @@
 
                 if (sunsetMinute < 1440) {
                     chart.appendChild(svgElement('rect', {
+                        class: 'chart-shade',
                         x: xAtMinute(sunsetMinute),
                         y: top,
                         width: left + plotWidth - xAtMinute(sunsetMinute),
                         height: plotHeight,
-                        fill: shadeColor,
                         opacity: shadeOpacity
                     }));
                 }

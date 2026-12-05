@@ -26,6 +26,8 @@
         'scaleChartsWindspeed',
         'labelAllTemperatures',
         'labelWindSpeedsDirections',
+        'showButtonText',
+        'themeMode',
         'rainChanceMinimum',
         'hideLegend',
         'autoRefreshTime',
@@ -39,6 +41,8 @@
         scaleChartsWindspeed: 'Scale charts to same windspeed',
         labelAllTemperatures: 'Label all temperatures',
         labelWindSpeedsDirections: 'Label wind speeds and directions',
+        showButtonText: 'Show button text',
+        themeMode: 'Color theme',
         rainChanceMinimum: 'Label rain chances minimum',
         hideLegend: 'Hide legend',
         autoRefreshTime: 'Auto Refresh time',
@@ -96,17 +100,18 @@
          * @param {object} dependencies Transfer collaborators.
          * @param {object} dependencies.settings SettingsController instance.
          * @param {object} dependencies.locations LocationsController instance.
-         * @param {(open: boolean) => void} dependencies.setSettingsPanelOpen
+         * @param {(open: boolean) => void} dependencies.setSharePanelOpen
          */
-        constructor({ settings, locations, setSettingsPanelOpen }) {
+        constructor({ settings, locations, setSharePanelOpen }) {
             this.settings = settings;
             this.locations = locations;
-            this.setSettingsPanelOpen = setSettingsPanelOpen;
+            this.setSharePanelOpen = setSharePanelOpen;
             this.payload = null;
             this.settingDifferences = [];
             this.locationActions = [];
             this.historyWarning = '';
             this.importRequestId = 0;
+            this.deselectedLocationIds = new Set();
         }
 
         /**
@@ -124,15 +129,18 @@
 
         /**
          * Creates a complete, validated transfer package from the current state.
-         * @param {object} settings Settings to transfer.
+         * @param {object|null} settings Settings to transfer, or null when omitted.
          * @param {object} locationState Saved locations to transfer.
+         * @param {boolean} includeSettings Whether settings should be included.
          * @returns {object} Versioned transfer package.
          */
-        createPayload(settings, locationState) {
-            const validatedSettings = this.settings.validate(settings);
+        createPayload(settings, locationState, includeSettings = true) {
+            const validatedSettings = includeSettings
+                ? this.settings.validate(settings)
+                : null;
             const validatedLocations = this.locations.validateTransferState(locationState);
             return {
-                version: 1,
+                version: 2,
                 settings: validatedSettings,
                 locationState: validatedLocations
             };
@@ -151,16 +159,18 @@
 
         /**
          * Builds a URL and reports its full length against the active limit.
-         * @param {object} locations Saved locations to include.
+         * @param {object[]} locations Saved locations to include.
+         * @param {boolean} includeSettings Whether settings should be included.
          * @returns {{url: string, length: number, limit: number, fits: boolean}}
          */
-        measureUrl(locations) {
+        measureUrl(locations, includeSettings) {
             const payload = this.createPayload(
                 this.settings.readFromControls(),
                 {
                     locations,
                     selectedId: null
-                }
+                },
+                includeSettings
             );
             const url = this.createUrl(payload);
             const limit = this.getMaxUrlLength();
@@ -174,9 +184,13 @@
 
         /** Binds the export controls and checks for an incoming transfer fragment. */
         initialize() {
-            document.getElementById('create-transfer-link').addEventListener(
+            document.getElementById('include-settings-transfer').addEventListener(
+                'change',
+                () => this.updateExportFromSelection()
+            );
+            document.getElementById('toggle-all-locations').addEventListener(
                 'click',
-                () => this.createExport()
+                () => this.toggleLocationSelection()
             );
             document.getElementById('copy-transfer-link').addEventListener(
                 'click',
@@ -192,6 +206,7 @@
             );
 
             window.addEventListener('hashchange', () => this.openIncomingImport());
+            this.locations.stateReady.then(() => this.renderLocationOptions());
             this.openIncomingImport();
         }
 
@@ -201,7 +216,7 @@
             if (token === null) return;
 
             const requestId = ++this.importRequestId;
-            this.setSettingsPanelOpen(true);
+            this.setSharePanelOpen(true);
             this.openImportPanel();
             this.prepareImport(token, requestId);
         }
@@ -226,9 +241,9 @@
             return token;
         }
 
-        /** Opens the import panel without changing any saved data. */
+        /** Opens the import review without changing any saved data. */
         openImportPanel() {
-            document.getElementById('settings-groups').classList.add('hidden');
+            document.getElementById('share-options-panel').classList.add('hidden');
             document.getElementById('settings-import-panel').classList.remove('hidden');
             document.getElementById('settings-import-choices').classList.add('hidden');
             document.getElementById('settings-import-result').classList.add('hidden');
@@ -238,13 +253,15 @@
             document.getElementById('settings-import-heading').focus();
         }
 
-        /** Returns to the settings controls and clears pending import state. */
+        /** Returns to share options and clears pending import state. */
         closeImport() {
             this.payload = null;
             this.settingDifferences = [];
             this.locationActions = [];
             document.getElementById('settings-import-panel').classList.add('hidden');
-            document.getElementById('settings-groups').classList.remove('hidden');
+            document.getElementById('share-options-panel').classList.remove('hidden');
+            this.renderLocationOptions();
+            document.getElementById('include-settings-transfer').focus();
         }
 
         /**
@@ -270,17 +287,27 @@
 
             if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)
                 || !this.hasExactKeys(parsed, ['version', 'settings', 'locationState'])
-                || parsed.version !== 1) {
+                || (parsed.version !== 1 && parsed.version !== 2)) {
                 throw new Error('The transfer data has an unsupported or invalid format.');
             }
 
             const expectedSettings = Object.keys(this.settings.readFromControls()).sort();
-            if (!parsed.settings || typeof parsed.settings !== 'object'
-                || Array.isArray(parsed.settings)
-                || !this.hasExactKeys(parsed.settings, expectedSettings)) {
-                throw new Error('The transfer settings do not match the supported settings format.');
+            const previousSettings = expectedSettings.filter(key => key !== 'themeMode');
+            const legacySettings = previousSettings.filter(key => key !== 'showButtonText');
+            let settings = null;
+            if (parsed.settings === null && parsed.version === 2) {
+                settings = null;
+            } else {
+                const validCurrentSettings = this.hasExactKeys(parsed.settings, expectedSettings);
+                const validPreviousSettings = this.hasExactKeys(parsed.settings, previousSettings);
+                const validLegacySettings = parsed.version === 1
+                    && this.hasExactKeys(parsed.settings, legacySettings);
+                if (!validCurrentSettings && !validPreviousSettings && !validLegacySettings) {
+                    throw new Error('The transfer settings do not match the supported settings format.');
+                }
+                settings = this.settings.validate(parsed.settings);
             }
-            const settings = this.settings.validate(parsed.settings);
+
             if (!this.hasExactKeys(parsed.locationState, ['locations', 'selectedId'])
                 || !Array.isArray(parsed.locationState.locations)) {
                 throw new Error('The transfer locations do not match the supported format.');
@@ -294,7 +321,7 @@
                 }
             });
             const locationState = this.locations.validateTransferState(parsed.locationState);
-            return { version: 1, settings, locationState };
+            return { version: parsed.version, settings, locationState };
         }
 
         /**
@@ -327,9 +354,11 @@
         /** Creates setting and coordinate-based location differences. */
         buildDifferences() {
             const currentSettings = this.settings.readFromControls();
-            this.settingDifferences = SETTINGS_KEYS
-                .filter(key => currentSettings[key] !== this.payload.settings[key])
-                .map(key => ({ key, current: currentSettings[key], incoming: this.payload.settings[key] }));
+            this.settingDifferences = this.payload.settings
+                ? SETTINGS_KEYS
+                    .filter(key => currentSettings[key] !== this.payload.settings[key])
+                    .map(key => ({ key, current: currentSettings[key], incoming: this.payload.settings[key] }))
+                : [];
 
             const currentState = this.locations.getTransferState();
             const groups = new Map();
@@ -392,7 +421,9 @@
                 );
                 settingsOptions.appendChild(label);
             });
-            if (this.settingDifferences.length === 0) {
+            if (this.payload.settings === null) {
+                settingsOptions.appendChild(this.createNote('This link does not include settings.'));
+            } else if (this.settingDifferences.length === 0) {
                 settingsOptions.appendChild(this.createNote('All imported settings already match.'));
             }
 
@@ -442,7 +473,7 @@
 
         /**
          * Creates a checkbox option using text nodes only.
-         * @param {'setting'|'location'} type Option category.
+         * @param {'setting'|'location'|'export-location'} type Option category.
          * @param {number} index Option index.
          * @param {string} text Human-readable description.
          * @returns {HTMLLabelElement} Configured option label.
@@ -483,6 +514,13 @@
          */
         displayValue(key, value) {
             if (typeof value === 'boolean') return value ? 'On' : 'Off';
+            if (key === 'themeMode') {
+                return {
+                    light: 'Light Mode',
+                    system: 'System',
+                    dark: 'Dark Mode'
+                }[value] || String(value);
+            }
             if (key === 'rainChanceMinimum') return `${value}%`;
             if (key === 'autoRefreshUnits') {
                 return value === 'hours' ? 'Hours' : 'Minutes';
@@ -695,65 +733,106 @@
             console.error(error);
         }
 
-        /** Starts an export and reveals location choices only if the URL is too long. */
-        createExport() {
-            const exportPanel = document.getElementById('transfer-export');
-            const error = document.getElementById('transfer-export-error');
-            const picker = document.getElementById('transfer-location-picker');
-            exportPanel.classList.remove('hidden');
-            error.textContent = '';
-            error.classList.add('hidden');
-            document.getElementById('transfer-location-options').replaceChildren();
-            document.getElementById('copy-transfer-link').textContent = 'Copy link';
+        /** Refreshes the always-visible location choices from saved locations. */
+        refreshLocationOptions() {
+            this.renderLocationOptions();
+        }
 
-            let state;
-            try {
-                state = this.locations.getTransferState();
-                const measurement = this.measureUrl(state.locations);
-                this.updateExportUsage(measurement);
-                if (!measurement.fits) {
-                    picker.classList.remove('hidden');
-                    state.locations.forEach((location, index) => {
-                        const option = this.createCheckboxOption(
-                            'export-location',
-                            index,
-                            `${location.name} (${this.coordinateKey(location)})`
-                        );
-                        option.querySelector('input').checked = true;
-                        option.querySelector('input').addEventListener(
-                            'change',
-                            () => this.updateExportFromSelection(state)
-                        );
-                        document.getElementById('transfer-location-options').appendChild(option);
-                    });
-                    this.updateExportFromSelection(state);
-                    return;
-                }
+        /** Renders all saved locations, selecting newly available locations by default. */
+        renderLocationOptions() {
+            const container = document.getElementById('transfer-location-options');
+            const locations = this.locations.getTransferState().locations;
+            container.replaceChildren();
+            document.getElementById('toggle-all-locations').disabled = locations.length === 0;
 
-                picker.classList.add('hidden');
-                this.showExportLink(measurement);
-            } catch (caught) {
-                error.textContent = caught instanceof Error ? caught.message : String(caught);
-                error.classList.remove('hidden');
-                document.getElementById('copy-transfer-link').disabled = true;
-                document.getElementById('transfer-link').value = '';
+            locations.forEach((location, index) => {
+                const option = this.createCheckboxOption(
+                    'export-location',
+                    index,
+                    `${location.name} (${this.coordinateKey(location)})`
+                );
+                const input = option.querySelector('input');
+                input.dataset.locationId = location.id;
+                input.checked = !this.deselectedLocationIds.has(location.id);
+                input.addEventListener('change', () => {
+                    if (input.checked) {
+                        this.deselectedLocationIds.delete(location.id);
+                    } else {
+                        this.deselectedLocationIds.add(location.id);
+                    }
+                    this.updateLocationSelectionButton();
+                    this.updateExportFromSelection();
+                });
+                container.appendChild(option);
+            });
+
+            if (locations.length === 0) {
+                container.appendChild(this.createNote('No saved locations are available to share.'));
             }
+            this.updateLocationSelectionButton();
+            this.updateExportFromSelection();
+        }
+
+        /** Selects all locations if any are unchecked; otherwise deselects all. */
+        toggleLocationSelection() {
+            const inputs = [...document.querySelectorAll('[data-export-location-index]')];
+            const selectAll = inputs.some(input => !input.checked);
+            inputs.forEach(input => {
+                input.checked = selectAll;
+                if (selectAll) {
+                    this.deselectedLocationIds.delete(input.dataset.locationId);
+                } else {
+                    this.deselectedLocationIds.add(input.dataset.locationId);
+                }
+            });
+            this.updateLocationSelectionButton();
+            this.updateExportFromSelection();
+        }
+
+        /** Updates the bulk-selection label, icon, accessible name, and availability. */
+        updateLocationSelectionButton() {
+            const inputs = [...document.querySelectorAll('[data-export-location-index]')];
+            const allSelected = inputs.length > 0 && inputs.every(input => input.checked);
+            const label = allSelected ? 'Deselect all' : 'Select all';
+            const button = document.getElementById('toggle-all-locations');
+            button.querySelector('.button-label').textContent = label;
+            button.querySelector('.button-icon').classList.toggle('fa-xmark', allSelected);
+            button.querySelector('.button-icon').classList.toggle('fa-check-double', !allSelected);
+            button.setAttribute('aria-label', `${label} locations`);
+            button.title = `${label} locations`;
+            button.disabled = inputs.length === 0;
         }
 
         /** Rebuilds the share URL after the user changes included locations. */
-        updateExportFromSelection(state) {
+        updateExportFromSelection() {
             const selectedIndices = new Set(
                 [...document.querySelectorAll('[data-export-location-index]:checked')]
                     .map(input => Number(input.dataset.exportLocationIndex))
             );
-            const locations = state.locations.filter((location, index) => selectedIndices.has(index));
+            const error = document.getElementById('transfer-export-error');
             try {
-                this.showExportLink(this.measureUrl(locations));
-            } catch (error) {
-                const element = document.getElementById('transfer-export-error');
-                element.textContent = error instanceof Error ? error.message : String(error);
-                element.classList.remove('hidden');
+                const state = this.locations.getTransferState();
+                const locations = state.locations.filter(
+                    (location, index) => selectedIndices.has(index)
+                );
+                const includeSettings = document.getElementById('include-settings-transfer').checked;
+                if (!includeSettings && locations.length === 0) {
+                    document.getElementById('transfer-url-usage').textContent = '';
+                    document.getElementById('transfer-link').value = '';
+                    document.getElementById('copy-transfer-link').disabled = true;
+                    error.textContent = 'Select settings or at least one location to create a link.';
+                    error.classList.remove('hidden');
+                    this.updateCopyButtonLabel('Copy link');
+                    return;
+                }
+
+                this.showExportLink(this.measureUrl(locations, includeSettings));
+            } catch (caught) {
+                error.textContent = caught instanceof Error ? caught.message : String(caught);
+                error.classList.remove('hidden');
+                document.getElementById('transfer-link').value = '';
                 document.getElementById('copy-transfer-link').disabled = true;
+                this.updateCopyButtonLabel('Copy link');
             }
         }
 
@@ -770,13 +849,14 @@
             document.getElementById('transfer-link').value = measurement.url;
             const copyButton = document.getElementById('copy-transfer-link');
             copyButton.disabled = !measurement.fits;
+            this.updateCopyButtonLabel('Copy link');
             const error = document.getElementById('transfer-export-error');
             if (measurement.fits) {
                 error.textContent = '';
                 error.classList.add('hidden');
             } else {
                 error.textContent =
-                    'This link is still too long. Remove more locations to enable copying.';
+                    'This link is still too long. Remove locations or exclude settings to enable copying.';
                 error.classList.remove('hidden');
             }
         }
@@ -792,7 +872,7 @@
                     throw new Error('Clipboard access is unavailable in this browser.');
                 }
                 await navigator.clipboard.writeText(input.value);
-                button.textContent = 'Copied';
+                this.updateCopyButtonLabel('Copied', 'Link copied');
             } catch (error) {
                 const message = error instanceof Error ? error.message : String(error);
                 const status = document.getElementById('transfer-export-error');
@@ -801,6 +881,18 @@
                 input.focus();
                 input.select();
             }
+        }
+
+        /**
+         * Updates the copy action text and accessible name without removing its icon.
+         * @param {string} text Button label.
+         * @param {string} [accessibleName=text] Accessible name and tooltip.
+         */
+        updateCopyButtonLabel(text, accessibleName = text) {
+            const button = document.getElementById('copy-transfer-link');
+            button.querySelector('.button-label').textContent = text;
+            button.setAttribute('aria-label', accessibleName);
+            button.title = accessibleName;
         }
     }
 

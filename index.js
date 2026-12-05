@@ -46,10 +46,26 @@
         const settingsTransferController = new window.MyWeather.SettingsTransferController({
             settings: settingsController,
             locations: locationsController,
-            setSettingsPanelOpen: open => setSettingsPanelOpen(open)
+            setSharePanelOpen: open => setTransferPanelOpen(open)
         });
         let panelToReopen = null;
         let locationManagerMapState = null;
+        const panelButtons = [
+            ['settings-toggle', 'settings-panel'],
+            ['locations-panel-toggle', 'location-manager'],
+            ['share-panel-toggle', 'transfer-panel']
+        ];
+
+        /** Updates the mutually exclusive state of the panel toolbar buttons. */
+        function updatePanelToolbar() {
+            panelButtons.forEach(([buttonId, panelId]) => {
+                const button = document.getElementById(buttonId);
+                const open = !document.getElementById(panelId).classList.contains('hidden');
+                button.classList.toggle('is-selected', open);
+                button.setAttribute('aria-expanded', String(open));
+                button.setAttribute('aria-pressed', String(open));
+            });
+        }
  
         /** @returns {boolean} Whether the locations panel is visible. */
         function isLocationManagerOpen() {
@@ -67,6 +83,7 @@
             document.getElementById('location-manager').classList.remove('hidden');
             document.getElementById('dashboard-content').classList.add('hidden');
             document.getElementById('location-toggle').setAttribute('aria-expanded', 'true');
+            updatePanelToolbar();
             if (locationManagerMapState?.visible) {
                 const formLocation = locationsController.getLocationFormDraft();
                 mapController.setVisible(
@@ -88,6 +105,7 @@
             document.getElementById('location-manager').classList.add('hidden');
             document.getElementById('dashboard-content').classList.remove('hidden');
             document.getElementById('location-toggle').setAttribute('aria-expanded', 'false');
+            updatePanelToolbar();
         }
 
         /** @returns {boolean} Whether the settings panel is visible. */
@@ -99,19 +117,41 @@
         function showSettingsPanel() {
             const panel = document.getElementById('settings-panel');
             panel.classList.remove('hidden');
-            document.getElementById('settings-toggle').setAttribute('aria-expanded', 'true');
+            updatePanelToolbar();
             panel.querySelector('.settings-groups input, .settings-groups select').focus();
         }
 
         /** Hides the settings panel and returns focus to its toggle. */
         function hideSettingsPanel() {
             document.getElementById('settings-panel').classList.add('hidden');
-            document.getElementById('settings-toggle').setAttribute('aria-expanded', 'false');
+            updatePanelToolbar();
             document.getElementById('settings-toggle').focus();
         }
 
+        /** @returns {boolean} Whether the share panel is visible. */
+        function isTransferPanelOpen() {
+            return !document.getElementById('transfer-panel').classList.contains('hidden');
+        }
+
+        /** Displays the share panel and refreshes its current location choices. */
+        function showTransferPanel() {
+            document.getElementById('transfer-panel').classList.remove('hidden');
+            document.getElementById('dashboard-content').classList.add('hidden');
+            updatePanelToolbar();
+            settingsTransferController.refreshLocationOptions();
+            document.getElementById('transfer-heading').focus();
+        }
+
+        /** Hides the share panel and returns focus to its toolbar button. */
+        function hideTransferPanel() {
+            document.getElementById('transfer-panel').classList.add('hidden');
+            document.getElementById('dashboard-content').classList.remove('hidden');
+            updatePanelToolbar();
+            document.getElementById('share-panel-toggle').focus();
+        }
+
         /**
-         * Opens or closes the locations panel while coordinating settings.
+         * Opens or closes the locations panel while coordinating other panels.
          * @param {boolean} open Desired panel visibility.
          * @returns {void}
          */
@@ -125,6 +165,9 @@
                 if (isSettingsPanelOpen()) {
                     panelToReopen = 'settings';
                     hideSettingsPanel();
+                } else if (isTransferPanelOpen()) {
+                    panelToReopen = 'share';
+                    hideTransferPanel();
                 } else {
                     panelToReopen = null;
                 }
@@ -137,13 +180,15 @@
             panelToReopen = null;
             if (panelToRestore === 'settings') {
                 showSettingsPanel();
+            } else if (panelToRestore === 'share') {
+                showTransferPanel();
             } else {
                 document.getElementById('location-toggle').focus();
             }
         }
 
         /**
-         * Opens or closes the settings panel while coordinating locations.
+         * Opens or closes the settings panel while coordinating other panels.
          * @param {boolean} open Desired panel visibility.
          * @returns {void}
          */
@@ -153,6 +198,9 @@
                 if (isLocationManagerOpen()) {
                     panelToReopen = 'locations';
                     hideLocationManager();
+                } else if (isTransferPanelOpen()) {
+                    panelToReopen = 'share';
+                    hideTransferPanel();
                 } else {
                     panelToReopen = null;
                 }
@@ -165,6 +213,36 @@
             const panelToRestore = panelToReopen;
             panelToReopen = null;
             if (panelToRestore === 'locations') showLocationManager();
+            else if (panelToRestore === 'share') showTransferPanel();
+        }
+
+        /**
+         * Opens or closes the share panel while coordinating settings and locations.
+         * @param {boolean} open Desired panel visibility.
+         * @returns {void}
+         */
+        function setTransferPanelOpen(open) {
+            if (open) {
+                if (isTransferPanelOpen()) return;
+                if (isLocationManagerOpen()) {
+                    panelToReopen = 'locations';
+                    hideLocationManager();
+                } else if (isSettingsPanelOpen()) {
+                    panelToReopen = 'settings';
+                    hideSettingsPanel();
+                } else {
+                    panelToReopen = null;
+                }
+                showTransferPanel();
+                return;
+            }
+
+            if (!isTransferPanelOpen()) return;
+            hideTransferPanel();
+            const panelToRestore = panelToReopen;
+            panelToReopen = null;
+            if (panelToRestore === 'locations') showLocationManager();
+            else if (panelToRestore === 'settings') showSettingsPanel();
         }
 
         document.getElementById('map-toggle').addEventListener('click', () => {
@@ -192,16 +270,22 @@
             const panel = document.getElementById('settings-panel');
             setSettingsPanelOpen(panel.classList.contains('hidden'));
         });
+        document.getElementById('locations-panel-toggle').addEventListener('click', () => {
+            setLocationManagerOpen(!isLocationManagerOpen());
+        });
+        document.getElementById('share-panel-toggle').addEventListener('click', () => {
+            setTransferPanelOpen(!isTransferPanelOpen());
+        });
 
         document.getElementById('settings-close').addEventListener('click', () => {
             setSettingsPanelOpen(false);
         });
 
-        document.getElementById('manage-locations-settings')
-            .addEventListener('click', () => setLocationManagerOpen(true));
-
         document.getElementById('location-done').addEventListener('click', () => {
             setLocationManagerOpen(false);
+        });
+        document.getElementById('transfer-close').addEventListener('click', () => {
+            setTransferPanelOpen(false);
         });
 
         document.getElementById('refresh-button').addEventListener('click', () => forecastController.update());

@@ -24,8 +24,10 @@
         ['scaleChartsWindspeed', 'scale-charts-windspeed'],
         ['labelAllTemperatures', 'label-all-temperatures'],
         ['labelWindSpeedsDirections', 'label-wind-speeds-directions'],
-        ['hideLegend', 'hide-legend']
+        ['hideLegend', 'hide-legend'],
+        ['showButtonText', 'show-button-text']
     ];
+    const THEME_MODES = ['light', 'system', 'dark'];
 
     /**
      * Manages settings persistence and the settings-panel controls.
@@ -40,6 +42,9 @@
         constructor({ forecast, setSettingsPanelOpen }) {
             this.forecast = forecast;
             this.setSettingsPanelOpen = setSettingsPanelOpen;
+            this.systemColorSchemeQuery = window.matchMedia
+                ? window.matchMedia('(prefers-color-scheme: dark)')
+                : null;
         }
 
         /**
@@ -55,11 +60,23 @@
 
             const settings = {};
             BOOLEAN_SETTING_FIELDS.forEach(([key]) => {
-                if (typeof value[key] !== 'boolean') {
+                const hasValue = Object.prototype.hasOwnProperty.call(value, key);
+                const settingValue = key === 'showButtonText' && !hasValue
+                    ? true
+                    : value[key];
+                if (typeof settingValue !== 'boolean') {
                     throw new Error(`Saved setting "${key}" is invalid.`);
                 }
-                settings[key] = value[key];
+                settings[key] = settingValue;
             });
+
+            const themeMode = Object.prototype.hasOwnProperty.call(value, 'themeMode')
+                ? value.themeMode
+                : 'system';
+            if (!THEME_MODES.includes(themeMode)) {
+                throw new Error('Saved color theme is invalid.');
+            }
+            settings.themeMode = themeMode;
 
             if (!Number.isInteger(value.rainChanceMinimum)
                 || value.rainChanceMinimum < 0 || value.rainChanceMinimum > 100) {
@@ -85,6 +102,7 @@
             BOOLEAN_SETTING_FIELDS.forEach(([key, id]) => {
                 settings[key] = document.getElementById(id).checked;
             });
+            settings.themeMode = document.getElementById('theme-mode').value;
             settings.rainChanceMinimum = this.normalizeDigitsOnlyInput(
                 document.getElementById('rain-chance-minimum'),
                 100
@@ -102,11 +120,24 @@
             BOOLEAN_SETTING_FIELDS.forEach(([key, id]) => {
                 document.getElementById(id).checked = settings[key];
             });
+            document.body.classList.toggle('button-text-hidden', !settings.showButtonText);
+            document.getElementById('theme-mode').value = settings.themeMode;
+            this.applyColorScheme(settings.themeMode);
             document.getElementById('rain-chance-minimum').value =
                 String(settings.rainChanceMinimum);
             document.getElementById('auto-refresh-time').value =
                 String(settings.autoRefreshTime);
             document.getElementById('auto-refresh-units').value = settings.autoRefreshUnits;
+        }
+
+        /** Applies the selected or system-preferred color scheme to the document. */
+        applyColorScheme(themeMode) {
+            const prefersDark = this.systemColorSchemeQuery?.matches || false;
+            const colorScheme = themeMode === 'dark'
+                || (themeMode === 'system' && prefersDark)
+                ? 'dark'
+                : 'light';
+            document.documentElement.dataset.colorScheme = colorScheme;
         }
 
         /** Loads settings from local storage, initializing defaults if needed. */
@@ -131,7 +162,18 @@
                 throw new Error('Saved settings could not be parsed from local storage.');
             }
 
-            return this.validate(parsed);
+            const needsSettingsMigration = !parsed
+                || !Object.prototype.hasOwnProperty.call(parsed, 'showButtonText')
+                || !Object.prototype.hasOwnProperty.call(parsed, 'themeMode');
+            const settings = this.validate(parsed);
+            if (needsSettingsMigration) {
+                try {
+                    this.save(settings);
+                } catch (error) {
+                    this.showError(error);
+                }
+            }
+            return settings;
         }
 
         /** Saves validated settings and reports storage errors to the panel. */
@@ -239,6 +281,38 @@
                     () => this.handleChartSettingChange()
                 );
             });
+            document.getElementById('show-button-text').addEventListener(
+                'change',
+                () => {
+                    document.body.classList.toggle(
+                        'button-text-hidden',
+                        !document.getElementById('show-button-text').checked
+                    );
+                    this.persistFromControls();
+                }
+            );
+            document.getElementById('theme-mode').addEventListener(
+                'change',
+                () => {
+                    this.applyColorScheme(document.getElementById('theme-mode').value);
+                    this.persistFromControls();
+                }
+            );
+            if (this.systemColorSchemeQuery) {
+                const updateSystemColorScheme = () => {
+                    if (document.getElementById('theme-mode').value === 'system') {
+                        this.applyColorScheme('system');
+                    }
+                };
+                if (typeof this.systemColorSchemeQuery.addEventListener === 'function') {
+                    this.systemColorSchemeQuery.addEventListener(
+                        'change',
+                        updateSystemColorScheme
+                    );
+                } else if (typeof this.systemColorSchemeQuery.addListener === 'function') {
+                    this.systemColorSchemeQuery.addListener(updateSystemColorScheme);
+                }
+            }
 
             const autoRefreshTimeInput = document.getElementById('auto-refresh-time');
             autoRefreshTimeInput.addEventListener(

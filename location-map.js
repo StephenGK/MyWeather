@@ -217,7 +217,7 @@
                 }
                 if (!match) {
                     throw new Error(
-                        `No location was found for "${value.trim()}". Try a city and state or a postal code.`
+                        'No matching location found. Check spelling or try a city/state or postal code.'
                     );
                 }
 
@@ -322,6 +322,17 @@
             ) {
                 const panel = document.getElementById('map-panel');
                 const toggle = document.getElementById('map-toggle');
+                const toggleLabel = toggle.querySelector('.button-label');
+                const toggleIcon = toggle.querySelector('.button-icon');
+                const setToggleLabel = (text, visible) => {
+                    toggleLabel.textContent = text;
+                    toggleIcon.classList.toggle('fa-solid', !visible);
+                    toggleIcon.classList.toggle('fa-regular', visible);
+                    toggleIcon.classList.toggle('fa-map-location-dot', !visible);
+                    toggleIcon.classList.toggle('fa-map', visible);
+                    toggle.setAttribute('aria-label', text);
+                    toggle.title = text;
+                };
                 const hasSavedView = savedView
                     && Array.isArray(savedView.center)
                     && savedView.center.length === 2
@@ -329,14 +340,14 @@
                     && Number.isFinite(savedView.zoom);
 
                 panel.classList.toggle('hidden', !visible);
-                toggle.textContent = visible ? 'Hide map view' : 'Show map view';
+                setToggleLabel(visible ? 'Hide map view' : 'Show map view', visible);
                 toggle.setAttribute('aria-expanded', String(visible));
 
                 if (!visible) return;
 
                 if (!window.L) {
                     panel.classList.add('hidden');
-                    toggle.textContent = 'Show map view';
+                    setToggleLabel('Show map view', false);
                     toggle.setAttribute('aria-expanded', 'false');
                     showError(new Error('The Leaflet map library could not be loaded.'));
                     return;

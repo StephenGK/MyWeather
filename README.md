@@ -12,6 +12,10 @@ The app separates its markup, styles, and behavior across [index.html](/c:/Users
 - Rounds displayed and saved coordinates to six decimal places
 - Reorders saved locations by dragging, including long-press dragging on touch devices
 - Stores location preferences and dashboard settings in browser local storage
+- Shows or hides text labels on icon buttons with a persistent setting
+- Supports Light Mode, System, and Dark Mode across the interface, charts, and map
+- Updates share links dynamically as included chart settings and saved locations change
+- Reviews incoming transfer links before applying selected changes
 - Provides an interactive Leaflet/OpenStreetMap location picker
 - Displays seven daily cards with hourly weather data
 - Charts:
@@ -32,3 +36,14 @@ Open `index.html` directly in a browser:
 ```text
 index.html
 ```
+
+## Icons
+
+The app self-hosts the Font Awesome Free Solid and Regular 7.3.1 stylesheets and fonts from
+`vendor/fontawesome`. The package license and notices are included in
+`vendor/fontawesome/LICENSE.txt`; icon artwork is licensed under CC BY 4.0,
+fonts under SIL OFL 1.1, and Font Awesome code under MIT.
+
+To test the transfer-link location picker with a smaller URL limit, set
+`window.MyWeather.transferUrlLengthLimitOverride` to a positive integer in the
+browser console before opening Share.
