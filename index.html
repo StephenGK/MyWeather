@@ -58,7 +58,7 @@
             </div>
             <p id="settings-error" class="settings-error hidden" role="alert"></p>
 
-            <div class="settings-groups">
+            <div id="settings-groups" class="settings-groups">
                 <fieldset class="settings-group">
                     <legend>Chart display</legend>
                     <div class="setting-list">
@@ -160,7 +160,52 @@
                         </div>
                     </div>
                 </fieldset>
+
+                <fieldset class="settings-group settings-transfer-group">
+                    <legend>Transfer settings and locations</legend>
+                    <p class="setting-description">
+                        Create a link containing your chart settings and saved locations.
+                        Anyone with the link can see the included location names and coordinates.
+                    </p>
+                    <button id="create-transfer-link" type="button">Create transfer link</button>
+                    <div id="transfer-export" class="transfer-export hidden">
+                        <p id="transfer-url-usage" class="setting-description" aria-live="polite"></p>
+                        <div id="transfer-location-picker" class="hidden">
+                            <p class="setting-description">
+                                The link is over the size limit. Choose which saved locations to include.
+                            </p>
+                            <div id="transfer-location-options" class="transfer-options"></div>
+                        </div>
+                        <p id="transfer-export-error" class="settings-error hidden" role="alert"></p>
+                        <label class="transfer-link-label" for="transfer-link">Transfer link</label>
+                        <input id="transfer-link" class="transfer-link-input" type="url" readonly>
+                        <button id="copy-transfer-link" type="button" disabled>Copy link</button>
+                    </div>
+                </fieldset>
             </div>
+
+            <section id="settings-import-panel" class="settings-import-panel hidden"
+                aria-labelledby="settings-import-heading">
+                <h3 id="settings-import-heading" tabindex="-1">Import settings and locations</h3>
+                <p id="settings-import-summary" class="setting-description" role="status"></p>
+                <p id="settings-import-error" class="settings-error hidden" role="alert"></p>
+                <div id="settings-import-choices">
+                    <fieldset class="settings-group">
+                        <legend>Settings to apply</legend>
+                        <div id="settings-import-setting-options" class="transfer-options"></div>
+                    </fieldset>
+                    <fieldset class="settings-group">
+                        <legend>Locations to add or rename</legend>
+                        <div id="settings-import-location-options" class="transfer-options"></div>
+                    </fieldset>
+                    <p class="setting-description">
+                        Your currently selected location will remain selected.
+                    </p>
+                    <button id="apply-settings-import" type="button">Apply selected changes</button>
+                </div>
+                <p id="settings-import-result" class="transfer-result hidden" role="status"></p>
+                <button id="cancel-settings-import" type="button">Return to settings</button>
+            </section>
         </section>
 
         <section id="location-manager" class="location-manager hidden" aria-labelledby="locations-heading">
@@ -184,10 +229,13 @@
             <form id="location-form" class="location-form">
                 <input id="location-edit-id" type="hidden">
 
-                <label>
-                    Name
-                    <input id="location-name" type="text" maxlength="80" required>
-                </label>
+                <div class="location-name-field">
+                    <label for="location-name">Name</label>
+                    <span class="location-name-control">
+                        <input id="location-name" type="text" maxlength="80" required>
+                        <button id="location-lookup" type="button">Lookup</button>
+                    </span>
+                </div>
                 <label>
                     Latitude
                     <input id="location-latitude" type="number" min="-90" max="90" step="0.000001" required>
@@ -257,6 +305,7 @@
                         <li>
                             Address lookup:
                             <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">Nominatim</a>.
+                            Name searches and map coordinates are sent to this service; user-triggered requests are limited to one per second per browser.
                             See the <a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">
                                 Nominatim usage policy
                             </a>.
@@ -314,6 +363,12 @@
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
         crossorigin="anonymous">
     </script>
+    <script src="forecast-chart.js" defer></script>
+    <script src="forecast.js" defer></script>
+    <script src="locations.js" defer></script>
+    <script src="location-map.js" defer></script>
+    <script src="settings.js" defer></script>
+    <script src="settings-transfer.js" defer></script>
     <script src="index.js" defer></script>
 </body>
 </html>

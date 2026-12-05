@@ -458,6 +458,29 @@
             font-weight: 600;
         }
 
+        .location-name-field {
+            display: grid;
+            gap: 4px;
+            color: #334155;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .location-name-control {
+            display: flex;
+            align-items: stretch;
+            gap: 8px;
+        }
+
+        .location-name-control input {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .location-name-control button {
+            flex: 0 0 auto;
+        }
+
         .location-form input {
             width: 100%;
             padding: 9px 10px;
@@ -696,6 +719,90 @@
         .setting-refresh .setting-number-control input,
         .setting-refresh .setting-number-control select {
             width: 100%;
+        }
+
+        /* Span both settings columns so the transfer tools remain a single workflow. */
+        .settings-transfer-group {
+            grid-column: 1 / -1;
+        }
+
+        .transfer-export {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .transfer-link-label {
+            color: #0f172a;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .transfer-link-input {
+            width: 100%;
+            min-width: 0;
+            padding: 8px 10px;
+            border: 1px solid #94a3b8;
+            border-radius: 8px;
+            background: #fff;
+            color: #0f172a;
+            font: inherit;
+        }
+
+        .transfer-options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .transfer-option {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: start;
+            gap: 10px;
+            color: #0f172a;
+            overflow-wrap: anywhere;
+        }
+
+        .transfer-option input {
+            margin-top: 3px;
+        }
+
+        .settings-import-panel {
+            display: grid;
+            gap: 14px;
+        }
+
+        .settings-groups.hidden,
+        .settings-import-panel.hidden,
+        .transfer-export.hidden {
+            display: none;
+        }
+
+        .settings-import-panel h3 {
+            margin: 0;
+        }
+
+        .settings-import-panel .settings-group {
+            margin-bottom: 12px;
+        }
+
+        .settings-import-panel .settings-error {
+            margin: 0;
+        }
+
+        .transfer-result {
+            padding: 10px 12px;
+            border: 1px solid #86efac;
+            border-radius: 8px;
+            background: #f0fdf4;
+            color: #166534;
+            font-size: 0.875rem;
+        }
+
+        .transfer-option input:focus-visible,
+        .transfer-link-input:focus-visible {
+            outline: 3px solid #38bdf8;
+            outline-offset: 2px;
         }
 
         @media (max-width: 480px) {
