@@ -23,12 +23,41 @@
          * @returns {string} Localized date label.
          */
         function formatDate(date) {
+            const format = document.getElementById('date-format')?.value
+                || 'weekday-short-month';
+            const parsedDate = new Date(`${date}T12:00:00Z`);
+            if (format === 'short-weekday-short-month') {
+                return new Intl.DateTimeFormat('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    timeZone: 'UTC'
+                }).format(parsedDate);
+            }
+            if (format === 'short-weekday-numeric') {
+                const weekday = new Intl.DateTimeFormat('en-US', {
+                    weekday: 'short',
+                    timeZone: 'UTC'
+                }).format(parsedDate);
+                return `${weekday} ${parsedDate.getUTCMonth() + 1}/${parsedDate.getUTCDate()}`;
+            }
+            if (format === 'weekday-long-month') {
+                const weekday = new Intl.DateTimeFormat('en-US', {
+                    weekday: 'long',
+                    timeZone: 'UTC'
+                }).format(parsedDate);
+                const month = new Intl.DateTimeFormat('en-US', {
+                    month: 'long',
+                    timeZone: 'UTC'
+                }).format(parsedDate);
+                return `${weekday} ${month} ${parsedDate.getUTCDate()}`;
+            }
             return new Intl.DateTimeFormat('en-US', {
                 weekday: 'long',
                 month: 'short',
                 day: 'numeric',
                 timeZone: 'UTC'
-            }).format(new Date(`${date}T12:00:00Z`));
+            }).format(parsedDate);
         }
 
         /**
@@ -124,6 +153,21 @@
                 appendSnowflake('translate(7 13.5) scale(.42)');
             }
 
+            return icon;
+        }
+
+        /**
+         * Creates a compact precipitation icon for a card heading.
+         * @param {'rain'|'snow'} type Precipitation type.
+         * @returns {SVGElement} The matching precipitation icon.
+         */
+        function precipitationHeaderIcon(type) {
+            const icon = precipitationIcon(type, 0, 0);
+            icon.removeAttribute('x');
+            icon.removeAttribute('y');
+            icon.classList.add('precipitation-total-icon');
+            icon.setAttribute('width', 14);
+            icon.setAttribute('height', 14);
             return icon;
         }
 
@@ -688,9 +732,10 @@
          * Rebuilds the forecast cards from normalized daily forecast data.
          * @param {object[]} days Normalized forecast days.
          * @param {object|null} currentWeather Current local time and temperature.
+         * @param {(event: MouseEvent) => void} onRadarOpen Opens the radar panel.
          * @returns {void}
          */
-        function renderForecast(days, currentWeather) {
+        function renderForecast(days, currentWeather, onRadarOpen) {
             const cards = document.createDocumentFragment();
             const cardTemplate = document.getElementById('forecast-card-template');
             const sharedScales = { temperature: null, wind: null };
@@ -739,6 +784,53 @@
             days.forEach(day => {
                 const card = cardTemplate.content.firstElementChild.cloneNode(true);
                 card.querySelector('[data-day-title]').textContent = formatDate(day.date);
+                const radarButton = card.querySelector('.radar-preview-button');
+                radarButton.classList.toggle('hidden', day !== days[0]);
+                if (typeof onRadarOpen === 'function') {
+                    radarButton.addEventListener('click', event => onRadarOpen(event));
+                }
+                const temperatures = finiteValues(day.hours.map(hour => hour.temperature));
+                const highTemperature = temperatures.length ? Math.max(...temperatures) : null;
+                const lowTemperature = temperatures.length ? Math.min(...temperatures) : null;
+                card.querySelector('[data-temperature-high]').textContent =
+                    highTemperature === null ? 'Unavailable' : `${Math.round(highTemperature)}°`;
+                card.querySelector('[data-temperature-low]').textContent =
+                    lowTemperature === null ? 'Unavailable' : `${Math.round(lowTemperature)}°`;
+
+                const rainMillimeters = finiteValues(day.hours.map(hour =>
+                    Number.isFinite(hour.rain) && Number.isFinite(hour.showers)
+                        ? hour.rain + hour.showers
+                        : NaN
+                ));
+                const snowCentimeters = finiteValues(day.hours.map(hour => hour.snowfall));
+                const rainInches = rainMillimeters.length
+                    ? rainMillimeters.reduce((sum, value) => sum + value, 0) / 25.4
+                    : 0;
+                const snowInches = snowCentimeters.length
+                    ? snowCentimeters.reduce((sum, value) => sum + value, 0) / 2.54
+                    : 0;
+                const formatPrecipitationTotal = totalInches => {
+                    if (!Number.isFinite(totalInches) || totalInches <= 0) return null;
+                    if (totalInches < 0.05) return '< 0.05"';
+                    const rounded = Math.round(totalInches / 0.05) * 0.05;
+                    return `${rounded.toFixed(2)}"`;
+                };
+                const totals = [
+                    { type: 'rain', inches: rainInches, label: formatPrecipitationTotal(rainInches) },
+                    { type: 'snow', inches: snowInches, label: formatPrecipitationTotal(snowInches) }
+                ].filter(total => total.inches > 0.025 && total.label)
+                    .sort((left, right) => right.inches - left.inches);
+                const precipitationTotals = card.querySelector('.precipitation-totals');
+                totals.forEach(total => {
+                    const item = document.createElement('span');
+                    item.className = `precipitation-total precipitation-${total.type}`;
+                    item.appendChild(precipitationHeaderIcon(total.type));
+                    const text = document.createElement('span');
+                    text.textContent = total.label;
+                    item.appendChild(text);
+                    precipitationTotals.appendChild(item);
+                });
+
                 card.querySelector('[data-sunrise]').textContent = formatClock(day.sunrise);
                 card.querySelector('[data-sunset]').textContent = formatClock(day.sunset);
                 card.querySelector('.chart-legend').classList.toggle(

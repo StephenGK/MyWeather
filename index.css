@@ -212,6 +212,13 @@
                 grid-column: 1;
                 grid-row: 2;
                 justify-self: center;
+                width: fit-content;
+                max-width: calc(100vw - 20px);
+                margin-inline: auto;
+                box-sizing: border-box;
+            }
+            .button-bar.panel-toolbar {
+                justify-self: center !important;
             }
         }
 
@@ -312,6 +319,172 @@
             gap: 20px;
         }
 
+        .day-title-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .radar-preview-button {
+            display: inline-flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+            border: 0px solid var(--panel-border);
+            border-radius: 6px;
+            background: var(--panel-background);
+        }
+
+        .radar-preview-image {
+            display: block;
+            width: 32px;
+            height: 32px;
+            border-radius: 3px;
+            object-fit: cover;
+        }
+
+        .radar-panel {
+            min-width: 0;
+            padding: 16px;
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            background: var(--panel-background);
+            color: var(--panel-foreground);
+            box-shadow: var(--panel-shadow);
+        }
+
+        .radar-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .radar-panel-header h2 {
+            margin: 0;
+            font-size: 1.125rem;
+        }
+
+        .radar-map {
+            position: relative;
+            width: 100%;
+            height: min(72vh, 720px);
+            min-height: 420px;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #dbeafe;
+        }
+
+        .radar-loading-overlay {
+            position: absolute;
+            z-index: 1100;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.45);
+            color: #fff;
+            font-size: 0.9375rem;
+            font-weight: 600;
+        }
+
+        .radar-loading-spinner {
+            width: 28px;
+            height: 28px;
+            border: 3px solid rgba(255, 255, 255, 0.45);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: radar-loading-spin 0.8s linear infinite;
+        }
+
+        @keyframes radar-loading-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .radar-loading-spinner { animation: none; }
+        }
+
+        .radar-controls {
+            position: absolute;
+            z-index: 1000;
+            right: 12px;
+            bottom: 12px;
+            left: 12px;
+            display: grid;
+            gap: 5px;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 8px 10px;
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            background: var(--panel-background);
+            color: var(--panel-foreground);
+            box-shadow: var(--panel-shadow);
+            font-size: 0.75rem;
+        }
+
+        .radar-playback-row,
+        .radar-meta-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .radar-playback-row input[type="range"] {
+            flex: 1 1 auto;
+            min-width: 0;
+            accent-color: var(--accent);
+        }
+
+        .radar-timeline-labels {
+            display: flex;
+            justify-content: space-between;
+            padding-left: 78px;
+            color: var(--panel-muted);
+            font-size: 0.6875rem;
+        }
+
+        .radar-meta-row {
+            flex-wrap: wrap;
+        }
+
+        .radar-meta-row time {
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        .radar-mode-badge {
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #166534;
+            color: #fff;
+            font-size: 0.625rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+        }
+
+        .radar-mode-badge.is-forecast {
+            background: #7c2d12;
+        }
+
+        .radar-layer-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .radar-status {
+            margin: 0;
+            color: var(--panel-muted);
+            font-size: 0.6875rem;
+        }
+
         .card {
             min-width: 0;
             padding: 20px;
@@ -337,11 +510,88 @@
             font-size: 1.125rem;
         }
 
+        .day-heading-details {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 16px;
+        }
+
+        .temperature-extremes {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+            min-width: 58px;
+            color: var(--panel-muted);
+            font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .temperature-extreme {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .temperature-high i {
+            color: var(--chart-temperature);
+        }
+
+        .temperature-low i {
+            color: var(--chart-wind);
+        }
+
+        .precipitation-totals {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+            min-width: 58px;
+            color: var(--panel-muted);
+            font-size: 0.75rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .precipitation-totals:empty {
+            display: none;
+        }
+
+        .precipitation-total {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .precipitation-total-icon {
+            flex: 0 0 auto;
+        }
+
+        .precipitation-total-icon .precipitation-icon-liquid {
+            fill: var(--chart-liquid);
+            stroke: var(--chart-label-outline);
+            stroke-width: 1.5;
+            stroke-linejoin: round;
+        }
+
+        .precipitation-total-icon .precipitation-icon-frozen {
+            fill: none;
+            stroke: var(--chart-frozen);
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         .sun-times {
             display: flex;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-            gap: 8px 16px;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 4px;
             color: var(--panel-muted);
             font-size: 0.75rem;
         }
@@ -602,10 +852,16 @@
             header { margin-bottom: 24px; }
             h1 { font-size: 1.3rem; }
             .card { padding: 14px 10px; }
-            .day-heading { align-items: flex-start; gap: 8px; }
+            .day-heading { align-items: flex-start; gap: 8px; flex-wrap: wrap; }
             .day-title { font-size: 1rem; }
+            .day-heading-details { flex: 1 1 auto; flex-wrap: wrap; gap: 8px; }
+            .radar-panel { padding: 10px; }
+            .radar-map { height: 72vh; min-height: 380px; }
+            .radar-controls { right: 6px; bottom: 6px; left: 6px; padding: 7px; }
+            .radar-meta-row { gap: 6px; }
             .sun-times {
                 display: grid;
+                grid-template-columns: 1fr;
                 gap: 4px;
                 font-size: 0.6875rem;
             }

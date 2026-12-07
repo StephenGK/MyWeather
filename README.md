@@ -14,6 +14,7 @@ The app separates its markup, styles, and behavior across `$HOME/gitrepos/MyWeat
 - Stores location preferences and dashboard settings in browser local storage
 - Shows or hides text labels on icon buttons with a persistent setting
 - Supports Light Mode, System, and Dark Mode across the interface, charts, and map
+- Offers selectable weekday/date formats for forecast card headings
 - Updates share links dynamically as included chart settings and saved locations change
 - Reviews incoming transfer links before applying selected changes
 - Provides an interactive Leaflet/OpenStreetMap location picker
@@ -23,7 +24,11 @@ The app separates its markup, styles, and behavior across `$HOME/gitrepos/MyWeat
   - Wind speed in miles per hour
   - Precipitation probability
 - Marks sunrise, sunset, twilight periods, and daily high/low temperatures
+- Adds daily high and low temperatures to each forecast card heading
 - Marks the current time and temperature on the current day's chart
+- Shows daily rain and snow totals in each forecast card heading when expected accumulation exceeds 0.025 inches
+- Opens the past two hours of observed NOAA MRMS radar and NWS warning overlays from the first
+  forecast card
 - Retries failed automatic forecast refreshes with exponential backoff capped at the configured interval
 - Supports manually refreshing forecast data
 - Adapts to desktop and mobile layouts

@@ -24,7 +24,11 @@
         let locationsController;
         const forecastController = new window.MyWeather.ForecastController({
             getSelectedLocation: () => locationsController?.selectedLocation ?? null,
-            hasCoordinates
+            hasCoordinates,
+            onRadarOpen: event => setRadarPanelOpen(true, event.currentTarget)
+        });
+        const radarController = new window.MyWeather.RadarController({
+            getSelectedLocation: () => locationsController?.selectedLocation ?? null
         });
         const settingsController = new window.MyWeather.SettingsController({
             forecast: forecastController,
@@ -50,6 +54,7 @@
         });
         let panelToReopen = null;
         let locationManagerMapState = null;
+        let radarReturnButton = null;
         const panelButtons = [
             ['settings-toggle', 'settings-panel'],
             ['locations-panel-toggle', 'location-manager'],
@@ -65,6 +70,28 @@
                 button.setAttribute('aria-expanded', String(open));
                 button.setAttribute('aria-pressed', String(open));
             });
+        }
+
+        /** Switches between the daily forecast cards and the radar preview. */
+        function setRadarPanelOpen(open, returnButton = document.activeElement) {
+            const forecast = document.getElementById('forecast');
+            const panel = document.getElementById('radar-panel');
+            if (open) {
+                radarReturnButton = returnButton;
+                forecast.classList.add('hidden');
+                panel.classList.remove('hidden');
+                radarController.start();
+                document.getElementById('radar-heading').focus();
+                return;
+            }
+
+            radarController.stop();
+            panel.classList.add('hidden');
+            forecast.classList.remove('hidden');
+            if (radarReturnButton instanceof HTMLElement && radarReturnButton.isConnected) {
+                radarReturnButton.focus();
+            }
+            radarReturnButton = null;
         }
  
         /** @returns {boolean} Whether the locations panel is visible. */
@@ -286,6 +313,9 @@
         });
         document.getElementById('transfer-close').addEventListener('click', () => {
             setTransferPanelOpen(false);
+        });
+        document.getElementById('radar-done').addEventListener('click', () => {
+            setRadarPanelOpen(false);
         });
 
         document.getElementById('refresh-button').addEventListener('click', () => forecastController.update());

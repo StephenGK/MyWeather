@@ -27,10 +27,12 @@
          * @param {() => object|null} dependencies.getSelectedLocation Returns the active location.
          * @param {(location: object|null) => boolean} dependencies.hasCoordinates
          * Checks location coordinate validity.
+         * @param {(event: MouseEvent) => void} dependencies.onRadarOpen Opens the radar panel.
          */
-        constructor({ getSelectedLocation, hasCoordinates }) {
+        constructor({ getSelectedLocation, hasCoordinates, onRadarOpen }) {
             this.getSelectedLocation = getSelectedLocation;
             this.hasCoordinates = hasCoordinates;
+            this.onRadarOpen = onRadarOpen;
             this.requestId = 0;
             this.currentDays = null;
             this.currentWeather = null;
@@ -169,7 +171,11 @@
             if (!this.currentDays) return;
 
             try {
-                app.ForecastChart.render(this.currentDays, this.currentWeather);
+                app.ForecastChart.render(
+                    this.currentDays,
+                    this.currentWeather,
+                    this.onRadarOpen
+                );
             } catch (error) {
                 document.getElementById('forecast').replaceChildren();
                 this.hideCredits();
@@ -330,6 +336,9 @@
                         wind: data.hourly.wind_speed_10m[index],
                         windDirection: data.hourly.wind_direction_10m[index],
                         precipitation: data.hourly.precipitation_probability[index],
+                        rain,
+                        showers,
+                        snowfall,
                         liquidSwe,
                         frozenSwe,
                         totalSwe,
@@ -348,7 +357,11 @@
                     time: data.current.time,
                     temperature: data.current.temperature_2m
                 };
-                app.ForecastChart.render(this.currentDays, this.currentWeather);
+                app.ForecastChart.render(
+                    this.currentDays,
+                    this.currentWeather,
+                    this.onRadarOpen
+                );
                 document.getElementById('loading').classList.add('hidden');
                 this.showCredits(data.timezone);
                 return true;

@@ -28,6 +28,7 @@
         'labelWindSpeedsDirections',
         'showButtonText',
         'themeMode',
+        'dateFormat',
         'forecastDuration',
         'rainChanceMinimum',
         'hideLegend',
@@ -44,6 +45,7 @@
         labelWindSpeedsDirections: 'Label wind speeds and directions',
         showButtonText: 'Show button text',
         themeMode: 'Color theme',
+        dateFormat: 'Date format',
         forecastDuration: 'Forecast duration',
         rainChanceMinimum: 'Label precipitation chances minimum',
         hideLegend: 'Hide legend',
@@ -295,7 +297,8 @@
 
             const expectedSettings = Object.keys(this.settings.readFromControls()).sort();
             const previousSettings = expectedSettings.filter(key => key !== 'forecastDuration');
-            const preThemeSettings = previousSettings.filter(key => key !== 'themeMode');
+            const preDateFormatSettings = previousSettings.filter(key => key !== 'dateFormat');
+            const preThemeSettings = preDateFormatSettings.filter(key => key !== 'themeMode');
             const legacySettings = preThemeSettings.filter(key => key !== 'showButtonText');
             let settings = null;
             if (parsed.settings === null && parsed.version === 2) {
@@ -305,10 +308,13 @@
                 const validPreviousSettings = this.hasExactKeys(parsed.settings, previousSettings);
                 const validPreThemeSettings =
                     this.hasExactKeys(parsed.settings, preThemeSettings);
+                const validPreDateFormatSettings =
+                    this.hasExactKeys(parsed.settings, preDateFormatSettings);
                 const validLegacySettings = parsed.version === 1
                     && this.hasExactKeys(parsed.settings, legacySettings);
                 if (!validCurrentSettings && !validPreviousSettings
-                    && !validPreThemeSettings && !validLegacySettings) {
+                    && !validPreThemeSettings && !validPreDateFormatSettings
+                    && !validLegacySettings) {
                     throw new Error('The transfer settings do not match the supported settings format.');
                 }
                 settings = this.settings.validate(parsed.settings);
@@ -525,6 +531,14 @@
                     light: 'Light Mode',
                     system: 'System',
                     dark: 'Dark Mode'
+                }[value] || String(value);
+            }
+            if (key === 'dateFormat') {
+                return {
+                    'weekday-short-month': 'Sunday, Dec 6',
+                    'short-weekday-short-month': 'Sun, Dec 6',
+                    'short-weekday-numeric': 'Sun 12/6',
+                    'weekday-long-month': 'Sunday December 6'
                 }[value] || String(value);
             }
             if (key === 'forecastDuration') return `${value} days`;

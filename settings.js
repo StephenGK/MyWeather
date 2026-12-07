@@ -29,6 +29,12 @@
     ];
     const THEME_MODES = ['light', 'system', 'dark'];
     const FORECAST_DURATIONS = [3, 7, 14, 16];
+    const DATE_FORMATS = [
+        'weekday-short-month',
+        'short-weekday-short-month',
+        'short-weekday-numeric',
+        'weekday-long-month'
+    ];
 
     /**
      * Manages settings persistence and the settings-panel controls.
@@ -87,6 +93,14 @@
             }
             settings.forecastDuration = forecastDuration;
 
+            const dateFormat = Object.prototype.hasOwnProperty.call(value, 'dateFormat')
+                ? value.dateFormat
+                : 'weekday-short-month';
+            if (!DATE_FORMATS.includes(dateFormat)) {
+                throw new Error('Saved date format is invalid.');
+            }
+            settings.dateFormat = dateFormat;
+
             if (!Number.isInteger(value.rainChanceMinimum)
                 || value.rainChanceMinimum < 0 || value.rainChanceMinimum > 100) {
                 throw new Error('Saved precipitation chance minimum is invalid.');
@@ -112,6 +126,7 @@
                 settings[key] = document.getElementById(id).checked;
             });
             settings.themeMode = document.getElementById('theme-mode').value;
+            settings.dateFormat = document.getElementById('date-format').value;
             settings.forecastDuration = Number(
                 document.getElementById('forecast-duration').value
             );
@@ -135,6 +150,7 @@
             document.body.classList.toggle('button-text-hidden', !settings.showButtonText);
             document.getElementById('theme-mode').value = settings.themeMode;
             this.applyColorScheme(settings.themeMode);
+            document.getElementById('date-format').value = settings.dateFormat;
             document.getElementById('forecast-duration').value =
                 String(settings.forecastDuration);
             this.updateForecastDurationLabel(settings.forecastDuration);
@@ -153,6 +169,31 @@
                 'aria-label',
                 `${duration}-day weather forecast`
             );
+        }
+
+        /** Formats today's date for each date-format selector option. */
+        populateDateFormatOptions() {
+            const now = new Date();
+            const select = document.getElementById('date-format');
+            const options = {
+                'weekday-short-month': new Intl.DateTimeFormat('en-US', {
+                    weekday: 'long', month: 'short', day: 'numeric'
+                }).format(now),
+                'short-weekday-short-month': new Intl.DateTimeFormat('en-US', {
+                    weekday: 'short', month: 'short', day: 'numeric'
+                }).format(now),
+                'short-weekday-numeric': `${new Intl.DateTimeFormat('en-US', {
+                    weekday: 'short'
+                }).format(now)} ${now.getMonth() + 1}/${now.getDate()}`,
+                'weekday-long-month': `${new Intl.DateTimeFormat('en-US', {
+                    weekday: 'long'
+                }).format(now)} ${new Intl.DateTimeFormat('en-US', {
+                    month: 'long'
+                }).format(now)} ${now.getDate()}`
+            };
+            [...select.options].forEach(option => {
+                option.textContent = options[option.value];
+            });
         }
 
         /** Applies the selected or system-preferred color scheme to the document. */
@@ -190,6 +231,7 @@
             const needsSettingsMigration = !parsed
                 || !Object.prototype.hasOwnProperty.call(parsed, 'showButtonText')
                 || !Object.prototype.hasOwnProperty.call(parsed, 'themeMode')
+                || !Object.prototype.hasOwnProperty.call(parsed, 'dateFormat')
                 || !Object.prototype.hasOwnProperty.call(parsed, 'forecastDuration');
             const settings = this.validate(parsed);
             if (needsSettingsMigration) {
@@ -290,6 +332,7 @@
 
         /** Initializes settings from storage and binds their controls. */
         initialize() {
+            this.populateDateFormatOptions();
             try {
                 this.apply(this.load());
             } catch (error) {
@@ -335,6 +378,10 @@
                     this.applyColorScheme(document.getElementById('theme-mode').value);
                     this.persistFromControls();
                 }
+            );
+            document.getElementById('date-format').addEventListener(
+                'change',
+                () => this.handleChartSettingChange()
             );
             if (this.systemColorSchemeQuery) {
                 const updateSystemColorScheme = () => {
