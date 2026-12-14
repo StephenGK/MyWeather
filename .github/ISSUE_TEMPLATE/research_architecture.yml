@@ -1,0 +1,51 @@
+name: Research or architecture evaluation
+description: Investigate a technology, design choice, or technical approach before deciding what to implement.
+title: "[Research]: "
+labels: ["research", "architecture"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form when the goal is to reach an informed recommendation or decision, rather than to implement a change immediately.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question to answer
+      description: What decision, uncertainty, or technical question should this investigation resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Background and motivation
+      description: Why are we considering this, and what constraints should be considered?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives to evaluate
+      description: List the options worth comparing, including the current approach where relevant.
+    validations:
+      required: false
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Evaluation criteria
+      description: What factors should guide the comparison? For example, learning curve, performance, maintainability, complexity, and migration effort.
+    validations:
+      required: false
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected outcome
+      description: What should this investigation produce? For example, a recommendation, prototype, decision, or follow-on implementation issues.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: References and notes
+      description: Links, examples, related issues, or other useful context.
+    validations:
+      required: false
